@@ -3,6 +3,8 @@
   let currentTheme = localStorage.getItem('orbshacker_theme') || 'cyber';
   let activeQuests = [];
   let detectableGames = [];
+  let detectableGamesById = new Map();
+  let badgesTabRendered = false;
   let gameCountTiers = [];
   let hoursTiers = [];
 
@@ -323,6 +325,10 @@
           tabPanels[k].classList.toggle('active', k === target);
         }
       });
+
+      if (target === 'badges') {
+        ensureBadgesTabRendered();
+      }
     });
   });
 
@@ -445,6 +451,7 @@
 
   // Discord Status Polling
   async function checkDiscordStatus() {
+    if (document.hidden) return;
     try {
       const res = await window.orbshacker.call('check_discord_status');
       const dot = document.querySelector('.status-dot');
@@ -617,7 +624,7 @@
     btnExportStats.addEventListener('click', async () => {
       const report = {
         app: 'ORBSHACKER',
-        version: 'v3.1.6',
+        version: 'v3.1.7',
         timestamp: new Date().toISOString(),
         active_quests_count: activeQuests.length,
         detectable_games_count: detectableGames.length,
@@ -735,10 +742,10 @@
         }
       } else {
         if (settingsUpdateStatus) {
-          settingsUpdateStatus.textContent = `У вас последняя версия (${info.currentVersion || 'v3.1.6'}) ✓`;
+          settingsUpdateStatus.textContent = `У вас последняя версия (${info.currentVersion || 'v3.1.7'}) ✓`;
         }
         if (isManual) {
-          addLog(`У вас установлена последняя актуальная версия (${info.currentVersion || 'v3.1.6'})!`, 'success');
+          addLog(`У вас установлена последняя актуальная версия (${info.currentVersion || 'v3.1.7'})!`, 'success');
         }
       }
     } catch (err) {
@@ -799,7 +806,7 @@
   function showUpdateModal(info) {
     if (!info || !modalUpdate) return;
     if (updateCurrentVer) updateCurrentVer.textContent = info.currentVersion ? `v${info.currentVersion.replace(/^v/, '')}` : 'v3.0.0';
-    if (updateNewVer) updateNewVer.textContent = info.latestVersion || 'v3.1.6';
+    if (updateNewVer) updateNewVer.textContent = info.latestVersion || 'v3.1.7';
     if (updateReleaseNotes) updateReleaseNotes.textContent = formatReleaseNotesRu(info.releaseNotes, info.latestVersion);
     if (updateProgressBox) updateProgressBox.style.display = 'none';
     if (btnStartDownloadUpdate) {
@@ -1204,111 +1211,121 @@
     });
   }
 
+  function prepareDetectableGamesIndex() {
+    detectableGamesById.clear();
+    const topSet = new Set(TOP_2026_IDS);
+    for (let i = 0; i < detectableGames.length; i++) {
+      const g = detectableGames[i];
+      const meta = getCategoryMeta(g.category, g.name, g.id);
+      g._meta = meta;
+      g._isTop2026 = topSet.has(g.id);
+      g._searchKey = `${g.name} ${g.exe_name} ${g.category || ''} ${meta.label}`.toLowerCase();
+      detectableGamesById.set(g.id, g);
+    }
+  }
+
+  function ensureBadgesTabRendered() {
+    if (badgesTabRendered || detectableGames.length === 0) return;
+    badgesTabRendered = true;
+    renderDetectableGames();
+    populateHoursGameSelect();
+    updateCategoryCounts();
+  }
+
+  function selectGameForHours(game) {
+    if (!hoursGameSelect || !game) return;
+    hoursGameSelect.value = game.id;
+    const hoursCard = hoursGameSelect.closest('.badge-feature-card');
+    if (hoursCard) {
+      hoursCard.style.transition = 'box-shadow 0.3s ease, border-color 0.3s ease';
+      hoursCard.style.borderColor = 'var(--accent-primary)';
+      hoursCard.style.boxShadow = '0 0 24px var(--accent-primary-glow)';
+      setTimeout(() => {
+        hoursCard.style.borderColor = '';
+        hoursCard.style.boxShadow = '';
+      }, 1200);
+      hoursCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+    addLog(`Выбрана игра '${game.name}' для фарма часов.`, 'info');
+  }
+
+  // Single delegated click listener for all 356 game chips (zero per-card closure overhead)
+  if (detectableGamesGrid) {
+    detectableGamesGrid.addEventListener('click', (e) => {
+      const chip = e.target.closest('.game-item-chip');
+      if (!chip) return;
+      const g = detectableGamesById.get(chip.dataset.gameId);
+      if (!g) return;
+
+      if (e.target.closest('.btn-chip-launch')) {
+        e.stopPropagation();
+        startSingleGame(g.id, g.name, badgeSpeedDuration);
+      } else if (e.target.closest('.btn-chip-hours') || e.target.closest('.game-chip-info')) {
+        e.stopPropagation();
+        selectGameForHours(g);
+      }
+    });
+  }
+
   function renderDetectableGames(filterText = '', category = null) {
     if (!detectableGamesGrid) return;
     if (category !== null) selectedCategory = category;
-    detectableGamesGrid.innerHTML = '';
     const q = (filterText !== '' ? filterText : (gamesSearchInput ? gamesSearchInput.value : '')).toLowerCase().trim();
 
     const filtered = detectableGames.filter((g) => {
-      // 1. Category check
+      const meta = g._meta || getCategoryMeta(g.category, g.name, g.id);
       if (selectedCategory === 'top2026') {
-        if (!TOP_2026_IDS.includes(g.id)) return false;
+        if (!g._isTop2026) return false;
       } else if (selectedCategory === 'shooter') {
-        const meta = getCategoryMeta(g.category, g.name, g.id);
         if (meta.cls !== 'cat-shooter') return false;
       } else if (selectedCategory === 'rpg') {
-        const meta = getCategoryMeta(g.category, g.name, g.id);
         if (meta.cls !== 'cat-rpg' && meta.cls !== 'cat-action') return false;
       } else if (selectedCategory === 'moba') {
-        const meta = getCategoryMeta(g.category, g.name, g.id);
         if (meta.cls !== 'cat-moba') return false;
       } else if (selectedCategory === 'survival') {
-        const meta = getCategoryMeta(g.category, g.name, g.id);
         if (meta.cls !== 'cat-survival') return false;
       } else if (selectedCategory === 'racing') {
-        const meta = getCategoryMeta(g.category, g.name, g.id);
         if (meta.cls !== 'cat-racing') return false;
       } else if (selectedCategory === 'horror') {
-        const meta = getCategoryMeta(g.category, g.name, g.id);
         if (meta.cls !== 'cat-horror') return false;
       } else if (selectedCategory === 'strategy') {
-        const meta = getCategoryMeta(g.category, g.name, g.id);
         if (meta.cls !== 'cat-strategy') return false;
       }
 
-      // 2. Search text check
       if (q) {
-        const meta = getCategoryMeta(g.category, g.name, g.id);
-        return g.name.toLowerCase().includes(q) ||
-               g.exe_name.toLowerCase().includes(q) ||
-               (g.category && g.category.toLowerCase().includes(q)) ||
-               meta.label.toLowerCase().includes(q);
+        return (g._searchKey || '').includes(q);
       }
       return true;
     });
 
-    const fragment = document.createDocumentFragment();
+    const parts = new Array(filtered.length);
+    for (let i = 0; i < filtered.length; i++) {
+      const g = filtered[i];
+      const meta = g._meta || getCategoryMeta(g.category, g.name, g.id);
+      const safeName = escapeHtml(g.name);
+      const safeExe = escapeHtml(g.exe_name);
+      const safeCat = escapeHtml(g.category || meta.label);
+      parts[i] =
+        `<div class="game-item-chip" data-game-id="${escapeHtml(g.id)}">` +
+          `<div class="game-chip-info">` +
+            `<div class="game-chip-icon-badge ${meta.cls}" title="${meta.label}">${meta.icon}</div>` +
+            `<div class="game-chip-text">` +
+              `<span class="game-item-name" title="${safeName}">${safeName}</span>` +
+              `<span class="game-item-sub">${safeExe} • ${safeCat}</span>` +
+            `</div>` +
+          `</div>` +
+          `<div class="game-chip-actions">` +
+            `<button class="btn-chip-launch" title="Запустить игру на значок в Discord"><i class="fa-solid fa-play"></i> +1 игра</button>` +
+            `<button class="btn-chip-hours" title="Выбрать игру для фарма часов"><i class="fa-solid fa-stopwatch"></i> Часы</button>` +
+          `</div>` +
+        `</div>`;
+    }
 
-    filtered.forEach((g) => {
-      const chip = document.createElement('div');
-      chip.className = 'game-item-chip';
-      const meta = getCategoryMeta(g.category, g.name, g.id);
-      chip.innerHTML = `
-        <div class="game-chip-info">
-          <div class="game-chip-icon-badge ${meta.cls}" title="${meta.label}">${meta.icon}</div>
-          <div class="game-chip-text">
-            <span class="game-item-name" title="${escapeHtml(g.name)}">${escapeHtml(g.name)}</span>
-            <span class="game-item-sub">${escapeHtml(g.exe_name)} • ${escapeHtml(g.category || meta.label)}</span>
-          </div>
-        </div>
-        <div class="game-chip-actions">
-          <button class="btn-chip-launch" title="Запустить игру на значок в Discord">▶ +1 игра</button>
-          <button class="btn-chip-hours" title="Выбрать игру для фарма часов">⏱ Часы</button>
-        </div>
-      `;
-
-      function selectGameForHours(game) {
-        if (!hoursGameSelect) return;
-        hoursGameSelect.value = game.id;
-        const hoursCard = hoursGameSelect.closest('.badge-feature-card');
-        if (hoursCard) {
-          hoursCard.style.transition = 'box-shadow 0.3s ease, border-color 0.3s ease';
-          hoursCard.style.borderColor = 'var(--accent-primary)';
-          hoursCard.style.boxShadow = '0 0 24px var(--accent-primary-glow)';
-          setTimeout(() => {
-            hoursCard.style.borderColor = '';
-            hoursCard.style.boxShadow = '';
-          }, 1200);
-          hoursCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        }
-        addLog(`Выбрана игра '${game.name}' для фарма часов.`, 'info');
-      }
-
-      chip.querySelector('.game-chip-info').addEventListener('click', () => {
-        selectGameForHours(g);
-      });
-
-      chip.querySelector('.btn-chip-hours').addEventListener('click', (e) => {
-        e.stopPropagation();
-        selectGameForHours(g);
-      });
-
-      chip.querySelector('.btn-chip-launch').addEventListener('click', (e) => {
-        e.stopPropagation();
-        startSingleGame(g.id, g.name, badgeSpeedDuration);
-      });
-
-      fragment.appendChild(chip);
-    });
-
-    detectableGamesGrid.appendChild(fragment);
+    detectableGamesGrid.innerHTML = parts.join('');
 
     if (catalogCountLabel) {
       catalogCountLabel.textContent = `${filtered.length} / ${detectableGames.length} игр`;
     }
-
-    updateCategoryCounts();
   }
 
   // Interactive Category Filter Row Handlers
@@ -1317,13 +1334,20 @@
       document.querySelectorAll('#categoryFiltersRow .category-chip').forEach((c) => c.classList.remove('active'));
       chip.classList.add('active');
       const cat = chip.getAttribute('data-cat') || 'all';
+      badgesTabRendered = true;
       renderDetectableGames(gamesSearchInput ? gamesSearchInput.value : '', cat);
     });
   });
 
   if (gamesSearchInput) {
+    let searchDebounceTimer = null;
     gamesSearchInput.addEventListener('input', (e) => {
-      renderDetectableGames(e.target.value);
+      const val = e.target.value;
+      clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = setTimeout(() => {
+        badgesTabRendered = true;
+        renderDetectableGames(val);
+      }, 90);
     });
   }
 
@@ -1983,47 +2007,33 @@
   // ==========================================
   async function init() {
     try {
-      // 1. Set saved theme
+      // 1. Set saved theme immediately (zero async latency)
       setTheme(currentTheme);
 
-      // 2. Load Discord Quests
-      const quests = await window.orbshacker.call('get_quests');
+      // 2. Fetch all core catalogs & live status in parallel (single round-trip burst)
+      const [quests, games, tiers, status, badgeStatus] = await Promise.all([
+        window.orbshacker.call('get_quests'),
+        window.orbshacker.call('get_detectable_games'),
+        window.orbshacker.call('get_badge_tiers'),
+        window.orbshacker.call('get_status'),
+        window.orbshacker.call('get_badge_status'),
+      ]);
+
       activeQuests = quests || [];
-
-      // 3. Load 150 Detectable Games
-      const games = await window.orbshacker.call('get_detectable_games');
       detectableGames = games || [];
-      renderDetectableGames();
-      populateHoursGameSelect();
+      prepareDetectableGamesIndex();
 
-      // 4. Load Badge Tiers
-      const tiers = await window.orbshacker.call('get_badge_tiers');
       if (tiers) {
         gameCountTiers = tiers.game_count_tiers || [];
         hoursTiers = tiers.hours_tiers || [];
-        renderTierTrackers();
       }
 
-      // 5. Set Language
-      setLanguage(currentLang);
-      addLog(`Engine ready! ${activeQuests.length} Quests, ${detectableGames.length} Detectable Games loaded.`, 'success');
-
-      // 6. Check Discord IPC
-      checkDiscordStatus();
-      discordPollInterval = setInterval(checkDiscordStatus, 4000);
-
-      // 7. Check if farm is already running
-      const status = await window.orbshacker.call('get_status');
       if (status && status.is_farming) {
         isFarming = true;
         btnFarmAll.disabled = true;
-        btnFarmAllText.textContent = I18N[currentLang].farming;
         btnStopFarm.style.display = 'inline-flex';
-        farmingStatusText.textContent = I18N[currentLang].farming;
-        renderQuests();
       }
 
-      const badgeStatus = await window.orbshacker.call('get_badge_status');
       if (badgeStatus && badgeStatus.is_active) {
         if (badgeStatus.mode === 'count') {
           isBadgeFarming = true;
@@ -2036,16 +2046,26 @@
         }
       }
 
-      // 8. Initialize App Discord Rich Presence
+      // 3. Apply language & render visible first-screen Quests tab immediately
+      setLanguage(currentLang);
+      addLog(`Engine ready! ${activeQuests.length} Quests, ${detectableGames.length} Detectable Games loaded.`, 'success');
+
+      // 4. Defer non-visible Badges tab rendering to browser idle time so startup is instantaneous
+      const scheduleIdle = window.requestIdleCallback || ((cb) => setTimeout(cb, 250));
+      scheduleIdle(() => ensureBadgesTabRendered());
+
+      // 5. Start periodic Discord IPC poll (setLanguage already fired the initial check)
+      discordPollInterval = setInterval(checkDiscordStatus, 5000);
+
+      // 6. Initialize App Discord Rich Presence asynchronously (non-blocking)
       if (settingsRpcBroadcastToggle) {
         settingsRpcBroadcastToggle.checked = rpcBroadcastEnabled;
       }
-      try {
-        await window.orbshacker.call('set_app_presence_enabled', { enabled: rpcBroadcastEnabled });
-        await syncAppPresenceStatus();
-      } catch (_) {}
+      window.orbshacker.call('set_app_presence_enabled', { enabled: rpcBroadcastEnabled })
+        .then(() => syncAppPresenceStatus())
+        .catch(() => {});
 
-      // 8.1 Initialize Meme RPC Presets
+      // 7. Initialize Meme RPC Presets
       const savedMemeEnabled = localStorage.getItem('orbshacker_rpc_meme_enabled') === 'true';
       const savedPreset = localStorage.getItem('orbshacker_rpc_meme_preset') || 'furry';
       const savedDetails = localStorage.getItem('orbshacker_rpc_meme_details') || RPC_MEME_PRESETS.furry.details;
@@ -2065,12 +2085,10 @@
       }
       updateMemePreview();
       if (savedMemeEnabled) {
-        try {
-          await sendMemeRpcConfig();
-        } catch (_) {}
+        sendMemeRpcConfig().catch(() => {});
       }
 
-      // 9. Silently check for updates from GitHub in background (on startup & every 30 min)
+      // 8. Silently check for updates from GitHub in background (on startup & every 30 min)
       setTimeout(() => {
         checkForAppUpdates(false);
       }, 1500);

@@ -583,7 +583,7 @@ pub fn run_gui_app() {
         return;
     }
 
-    cleanup_old_update_binary();
+    thread::spawn(cleanup_old_update_binary);
 
     let event_loop: EventLoop<AppEvent> = EventLoopBuilder::<AppEvent>::with_user_event().build();
     let proxy = event_loop.create_proxy();
@@ -631,11 +631,14 @@ pub fn run_gui_app() {
                 _ => (Cow::Borrowed("Not Found".as_bytes()), "text/plain"),
             };
 
-            wry::http::Response::builder()
+            let is_immutable = !clean_path.is_empty() && clean_path != "index.html";
+            let mut builder = wry::http::Response::builder()
                 .header("Content-Type", mime)
-                .header("Access-Control-Allow-Origin", "*")
-                .body(body)
-                .unwrap()
+                .header("Access-Control-Allow-Origin", "*");
+            if is_immutable {
+                builder = builder.header("Cache-Control", "public, max-age=31536000, immutable");
+            }
+            builder.body(body).unwrap()
         })
         .with_initialization_script(BRIDGE_JS)
         .with_ipc_handler(move |req: wry::http::Request<String>| {
@@ -785,16 +788,19 @@ pub fn run_gui_app() {
                 }
                 "get_live_profile" => {
                     let id = parsed.get("id").and_then(|v| v.as_u64()).unwrap_or(0);
-                    let connected = crate::discord_rpc::is_discord_available();
-                    let info = serde_json::json!({
-                        "connected": connected,
-                        "user": {
-                            "username": "Discord Client",
-                            "discriminator": "0"
-                        }
+                    let proxy_clone = proxy_for_ipc.clone();
+                    thread::spawn(move || {
+                        let connected = crate::discord_rpc::is_discord_available();
+                        let info = serde_json::json!({
+                            "connected": connected,
+                            "user": {
+                                "username": "Discord Client",
+                                "discriminator": "0"
+                            }
+                        });
+                        let script = format!("window.__orbshacker_dispatch_response({}, {}, null);", id, info);
+                        let _ = proxy_clone.send_event(AppEvent::EvalScript(script));
                     });
-                    let script = format!("window.__orbshacker_dispatch_response({}, {}, null);", id, info);
-                    let _ = proxy_for_ipc.send_event(AppEvent::EvalScript(script));
                 }
                 "get_auto_launch" => {
                     let id = parsed.get("id").and_then(|v| v.as_u64()).unwrap_or(0);

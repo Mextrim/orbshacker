@@ -3418,3 +3418,24 @@ body.mini-mode .mini-widget-view {
   font-size: 10.5px;
   margin-right: 4px;
 }
+
+/* ====================================================
+   RENDERING PERFORMANCE & CSS CONTAINMENT
+   ==================================================== */
+.detectable-games-grid,
+.quests-grid,
+.telemetry-logs {
+  contain: layout style;
+}
+
+.game-item-chip {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 58px;
+  contain: layout style paint;
+}
+
+.quest-card {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 112px;
+  contain: layout style paint;
+}
