@@ -624,7 +624,7 @@
     btnExportStats.addEventListener('click', async () => {
       const report = {
         app: 'ORBSHACKER',
-        version: 'v3.1.7',
+        version: 'v3.1.8',
         timestamp: new Date().toISOString(),
         active_quests_count: activeQuests.length,
         detectable_games_count: detectableGames.length,
@@ -742,10 +742,10 @@
         }
       } else {
         if (settingsUpdateStatus) {
-          settingsUpdateStatus.textContent = `У вас последняя версия (${info.currentVersion || 'v3.1.7'}) ✓`;
+          settingsUpdateStatus.textContent = `У вас последняя версия (${info.currentVersion || 'v3.1.8'}) ✓`;
         }
         if (isManual) {
-          addLog(`У вас установлена последняя актуальная версия (${info.currentVersion || 'v3.1.7'})!`, 'success');
+          addLog(`У вас установлена последняя актуальная версия (${info.currentVersion || 'v3.1.8'})!`, 'success');
         }
       }
     } catch (err) {
@@ -806,7 +806,7 @@
   function showUpdateModal(info) {
     if (!info || !modalUpdate) return;
     if (updateCurrentVer) updateCurrentVer.textContent = info.currentVersion ? `v${info.currentVersion.replace(/^v/, '')}` : 'v3.0.0';
-    if (updateNewVer) updateNewVer.textContent = info.latestVersion || 'v3.1.7';
+    if (updateNewVer) updateNewVer.textContent = info.latestVersion || 'v3.1.8';
     if (updateReleaseNotes) updateReleaseNotes.textContent = formatReleaseNotesRu(info.releaseNotes, info.latestVersion);
     if (updateProgressBox) updateProgressBox.style.display = 'none';
     if (btnStartDownloadUpdate) {
@@ -1109,58 +1109,58 @@
 
     // 1. Horror
     if (c.includes('horror') || c.includes('хоррор') || ['silenthill', 'residentevil', 'deadspace', 'outlast', 'phasmophobia', 'fnaf', 'amnesia', 'alanwake', 'lethal'].some(k => i.includes(k) || n.includes(k))) {
-      return { icon: '👻', cls: 'cat-horror', label: 'Хоррор' };
+      return { icon: '<i class="fa-solid fa-skull fa-icon-red"></i>', cls: 'cat-horror', label: 'Хоррор' };
     }
 
     // 2. Shooters (FPS, TPS, Tactical, Arena, Battle Royale, Military)
     if (c.includes('shoot') || c.includes('fps') || c.includes('шутер') || c.includes('tps') || c.includes('looter') || c.includes('extraction') || c.includes('military') || c.includes('tactical') ||
         ['cs2', 'apex', 'pubg', 'tarkov', 'rainbow', 'tf2', 'doom', 'overwatch', 'warframe', 'valorant', 'crossfire', 'stalcraft', 'stalker', 'deltaforce', 'payday', 'helldivers', 'squad', 'arma', 'metro', 'gungeon', 'isaac', 'brotato', 'warthunder', 'wot', 'wows'].some(k => i.includes(k))) {
-      return { icon: '🎯', cls: 'cat-shooter', label: 'Шутер' };
+      return { icon: '<i class="fa-solid fa-crosshairs fa-icon-cyan"></i>', cls: 'cat-shooter', label: 'Шутер' };
     }
 
     // 3. MOBA & Co-op / Party / Social
     if (c.includes('moba') || c.includes('hero') || c.includes('кооп') || c.includes('co-op') || c.includes('party') || c.includes('social') || c.includes('deduction') ||
         ['dota2', 'lol', 'rocket', 'deadlock', 'brawl', 'smite', 'paladins', 'amongus', 'fallguys', 'partyanimals', 'gangbeasts', 'goosegoose', 'crabgame', 'tabletop'].some(k => i.includes(k))) {
-      return { icon: '👑', cls: 'cat-moba', label: 'MOBA / Кооп' };
+      return { icon: '<i class="fa-solid fa-crown fa-icon-gold"></i>', cls: 'cat-moba', label: 'MOBA / Кооп' };
     }
 
     // 4. Survival & Sandbox
     if (c.includes('survival') || c.includes('выживан') || c.includes('sandbox') ||
         ['rust', 'ark', 'palworld', 'dayz', 'valheim', 'forest', 'terraria', 'subnautica', 'minecraft', 'raft', '7dtd', 'enshrouded', 'projectzomboid', 'dontstarve'].some(k => i.includes(k))) {
-      return { icon: '🌲', cls: 'cat-survival', label: 'Выживание' };
+      return { icon: '<i class="fa-solid fa-campground fa-icon-green"></i>', cls: 'cat-survival', label: 'Выживание' };
     }
 
     // 5. Racing & Simulators / Sports
     if (c.includes('racing') || c.includes('симулятор') || c.includes('гонк') || c.includes('sim') || c.includes('flight') || c.includes('truck') || c.includes('sport') || c.includes('golf') || c.includes('derby') || c.includes('mechanic') ||
         ['forza', 'eurotruck', 'assetto', 'beamng', 'f1', 'needforspeed', 'crew', 'granturismo', 'dirt', 'wrc', 'snowrunner', 'msfs', 'fifa', 'ea_fc', 'nba', 'wreckfest', 'mudrunner', 'mysummercar'].some(k => i.includes(k))) {
-      return { icon: '🏎️', cls: 'cat-racing', label: 'Симулятор' };
+      return { icon: '<i class="fa-solid fa-car-side fa-icon-red"></i>', cls: 'cat-racing', label: 'Симулятор' };
     }
 
     // 6. Strategy, 4X, Colony & Builders
     if (c.includes('strat') || c.includes('стратег') || c.includes('rts') || c.includes('4x') || c.includes('colony') || c.includes('factory') || c.includes('automation') || c.includes('builder') || c.includes('management') || c.includes('deckbuilding') || c.includes('roguelike') ||
         ['civ', 'starcraft', 'totalwar', 'hearts', 'crusader', 'stellaris', 'manorlords', 'factorio', 'satisfactory', 'rimworld', 'frostpunk', 'ageofempires', 'warcraft', 'balatro', 'slaythespire', 'monstertrain', 'wildfrost', 'backpack'].some(k => i.includes(k))) {
-      return { icon: '🏰', cls: 'cat-strategy', label: 'Стратегия' };
+      return { icon: '<i class="fa-solid fa-chess-rook fa-icon-purple"></i>', cls: 'cat-strategy', label: 'Стратегия' };
     }
 
     // 7. Fighting
     if (c.includes('fight') || c.includes('файтинг') || c.includes('brawler') ||
         ['tekken', 'streetfighter', 'mortal', 'guilty', 'brawlhalla', 'smash', 'stickfight'].some(k => i.includes(k))) {
-      return { icon: '🥊', cls: 'cat-fighting', label: 'Файтинг' };
+      return { icon: '<i class="fa-solid fa-hand-fist fa-icon-orange"></i>', cls: 'cat-fighting', label: 'Файтинг' };
     }
 
     // 8. RPG, ARPG & Souls-like
     if (c.includes('rpg') || c.includes('ролев') || c.includes('souls') || c.includes('arpg') || c.includes('jrpg') ||
         ['witcher', 'cyberpunk', 'eldenring', 'skyrim', 'fallout', 'bg3', 'starfield', 'wukong', 'dragonsdogma', 'persona', 'kcd', 'poe', 'diablo', 'genshin', 'honkai', 'zelda', 'finalfantasy', 'chivalry', 'mordhau'].some(k => i.includes(k))) {
-      return { icon: '⚔️', cls: 'cat-rpg', label: 'RPG' };
+      return { icon: '<i class="fa-solid fa-dragon fa-icon-purple"></i>', cls: 'cat-rpg', label: 'RPG' };
     }
 
     // 9. Action, Adventure, Metroidvania & Platformer
     if (c.includes('action') || c.includes('экшен') || c.includes('adventure') || c.includes('open world') || c.includes('metroidvania') || c.includes('thriller') || c.includes('puzzle') || c.includes('platformer') ||
         ['gta', 'rdr', 'assassin', 'batman', 'spiderman', 'godofwar', 'horizon', 'uncharted', 'tomb', 'silksong', 'portal', 'heavyrain', 'beyond', 'celeste', 'pizzatower', 'geometrydash', 'cuphead', 'speedrunners'].some(k => i.includes(k))) {
-      return { icon: '⚡', cls: 'cat-action', label: 'Экшен' };
+      return { icon: '<i class="fa-solid fa-bolt fa-icon-gold"></i>', cls: 'cat-action', label: 'Экшен' };
     }
 
-    return { icon: '🎮', cls: 'cat-default', label: 'Игры' };
+    return { icon: '<i class="fa-solid fa-gamepad fa-icon-accent"></i>', cls: 'cat-default', label: 'Игры' };
   }
 
   let selectedCategory = 'all';
