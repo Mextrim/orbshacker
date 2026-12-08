@@ -179,6 +179,8 @@
   const btnStartDownloadUpdate = document.getElementById('btnStartDownloadUpdate');
   const settingsUpdateStatus = document.getElementById('settingsUpdateStatus');
   const btnCheckUpdateManual = document.getElementById('btnCheckUpdateManual');
+  const settingsAutoUpdateToggle = document.getElementById('settingsAutoUpdateToggle');
+  let autoUpdateEnabled = localStorage.getItem('orbshacker_auto_update') !== 'false';
   let latestUpdateInfo = null;
   let isDownloadingUpdate = false;
 
@@ -486,6 +488,9 @@
   if (settingsAutoShutdownToggle) {
     settingsAutoShutdownToggle.checked = autoShutdownEnabled;
   }
+  if (settingsAutoUpdateToggle) {
+    settingsAutoUpdateToggle.checked = autoUpdateEnabled;
+  }
   if (btnTestSound) {
     btnTestSound.addEventListener('click', () => {
       const p = settingsSoundProfile ? settingsSoundProfile.value : soundProfile;
@@ -510,6 +515,10 @@
     if (settingsAutoShutdownToggle) {
       autoShutdownEnabled = settingsAutoShutdownToggle.checked;
       localStorage.setItem('orbshacker_auto_shutdown', autoShutdownEnabled.toString());
+    }
+    if (settingsAutoUpdateToggle) {
+      autoUpdateEnabled = settingsAutoUpdateToggle.checked;
+      localStorage.setItem('orbshacker_auto_update', autoUpdateEnabled.toString());
     }
     if (settingsAutoStartToggle && window.orbshacker && window.orbshacker.setAutoLaunch) {
       window.orbshacker.setAutoLaunch(settingsAutoStartToggle.checked).catch(() => {});
@@ -608,7 +617,7 @@
     btnExportStats.addEventListener('click', async () => {
       const report = {
         app: 'ORBSHACKER',
-        version: 'v3.1.3',
+        version: 'v3.1.4',
         timestamp: new Date().toISOString(),
         active_quests_count: activeQuests.length,
         detectable_games_count: detectableGames.length,
@@ -712,17 +721,24 @@
         if (settingsUpdateStatus) {
           settingsUpdateStatus.innerHTML = `<span style="color: var(--accent-orange); font-weight: 700;">🔥 Доступна ${info.latestVersion}!</span>`;
         }
-        addLog(`🔥 Доступна новая версия: ${info.latestVersion}! Нажмите на значок обновления в заголовке или настройках.`, 'warn');
+        addLog(`🔥 Доступна новая версия: ${info.latestVersion}!`, 'warn');
 
-        if (isManual) {
+        const isBusyFarming = isFarming || isBadgeFarming || isHoursFarming || isCustomFarming;
+        if (autoUpdateEnabled && info.downloadUrl && !isDownloadingUpdate && !isBusyFarming) {
+          addLog(`⚡ Авто-обновление: начинаю скачивание и установку ${info.latestVersion}...`, 'info');
+          showUpdateModal(info);
+          await startDownloadAndInstallUpdate(true);
+        } else if (autoUpdateEnabled && isBusyFarming) {
+          addLog(`⏳ Обновление ${info.latestVersion} найдено, но сейчас идёт фарм — нажмите на значок обновления после завершения.`, 'info');
+        } else if (isManual) {
           showUpdateModal(info);
         }
       } else {
         if (settingsUpdateStatus) {
-          settingsUpdateStatus.textContent = `У вас последняя версия (${info.currentVersion || 'v3.1.3'}) ✓`;
+          settingsUpdateStatus.textContent = `У вас последняя версия (${info.currentVersion || 'v3.1.4'}) ✓`;
         }
         if (isManual) {
-          addLog(`У вас установлена последняя актуальная версия (${info.currentVersion || 'v3.1.3'})!`, 'success');
+          addLog(`У вас установлена последняя актуальная версия (${info.currentVersion || 'v3.1.4'})!`, 'success');
         }
       }
     } catch (err) {
@@ -779,7 +795,7 @@
   function showUpdateModal(info) {
     if (!info || !modalUpdate) return;
     if (updateCurrentVer) updateCurrentVer.textContent = info.currentVersion ? `v${info.currentVersion.replace(/^v/, '')}` : 'v3.0.0';
-    if (updateNewVer) updateNewVer.textContent = info.latestVersion || 'v3.1.3';
+    if (updateNewVer) updateNewVer.textContent = info.latestVersion || 'v3.1.4';
     if (updateReleaseNotes) updateReleaseNotes.textContent = formatReleaseNotesRu(info.releaseNotes, info.latestVersion);
     if (updateProgressBox) updateProgressBox.style.display = 'none';
     if (btnStartDownloadUpdate) {
@@ -821,56 +837,67 @@
     });
   }
 
-  if (btnStartDownloadUpdate) {
-    btnStartDownloadUpdate.addEventListener('click', async () => {
-      if (!latestUpdateInfo || !latestUpdateInfo.downloadUrl) {
-        addLog('Ссылка на скачивание не найдена в релизе.', 'error');
-        return;
-      }
-      isDownloadingUpdate = true;
+  async function startDownloadAndInstallUpdate(autoTriggered = false) {
+    if (isDownloadingUpdate) return;
+    if (!latestUpdateInfo || !latestUpdateInfo.downloadUrl) {
+      addLog('Ссылка на скачивание не найдена в релизе.', 'error');
+      return;
+    }
+    isDownloadingUpdate = true;
+    if (btnStartDownloadUpdate) {
       btnStartDownloadUpdate.disabled = true;
       btnStartDownloadUpdate.innerHTML = '<span>⏳ Загрузка...</span>';
-      if (btnPostponeUpdate) btnPostponeUpdate.disabled = true;
-      if (updateProgressBox) updateProgressBox.style.display = 'flex';
-      if (updateProgressFill) updateProgressFill.style.width = '0%';
-      if (updateProgressPercent) updateProgressPercent.textContent = '0%';
-      if (updateProgressText) updateProgressText.textContent = 'Подключение к серверам GitHub...';
+    }
+    if (btnPostponeUpdate) btnPostponeUpdate.disabled = true;
+    if (updateProgressBox) updateProgressBox.style.display = 'flex';
+    if (updateProgressFill) updateProgressFill.style.width = '0%';
+    if (updateProgressPercent) updateProgressPercent.textContent = '0%';
+    if (updateProgressText) {
+      updateProgressText.textContent = autoTriggered
+        ? `Авто-обновление до ${latestUpdateInfo.latestVersion}: подключение к GitHub...`
+        : 'Подключение к серверам GitHub...';
+    }
 
-      addLog(`Загрузка обновления ${latestUpdateInfo.latestVersion} с GitHub...`, 'info');
+    addLog(`Загрузка обновления ${latestUpdateInfo.latestVersion} с GitHub...`, 'info');
 
-      try {
-        await window.orbshacker.downloadUpdate({
-          downloadUrl: latestUpdateInfo.downloadUrl,
-          checksumUrl: latestUpdateInfo.checksumUrl,
-          assetName: latestUpdateInfo.assetName
-        });
+    try {
+      await window.orbshacker.downloadUpdate({
+        downloadUrl: latestUpdateInfo.downloadUrl,
+        checksumUrl: latestUpdateInfo.checksumUrl,
+        assetName: latestUpdateInfo.assetName
+      });
 
-        if (updateProgressText) updateProgressText.textContent = '✅ Обновление установлено! Перезапуск программы...';
-        if (updateProgressFill) updateProgressFill.style.width = '100%';
-        if (updateProgressPercent) updateProgressPercent.textContent = '100%';
-        if (btnStartDownloadUpdate) btnStartDownloadUpdate.innerHTML = '<span>✅ Перезапуск...</span>';
-        addLog('Обновление успешно загружено и проверено! Перезапуск программы...', 'success');
-      } catch (err) {
-        isDownloadingUpdate = false;
+      if (updateProgressText) updateProgressText.textContent = '✅ Обновление установлено! Перезапуск программы...';
+      if (updateProgressFill) updateProgressFill.style.width = '100%';
+      if (updateProgressPercent) updateProgressPercent.textContent = '100%';
+      if (btnStartDownloadUpdate) btnStartDownloadUpdate.innerHTML = '<span>✅ Перезапуск...</span>';
+      addLog('Обновление успешно загружено и установлено! Перезапуск программы...', 'success');
+    } catch (err) {
+      isDownloadingUpdate = false;
+      if (btnStartDownloadUpdate) {
         btnStartDownloadUpdate.disabled = false;
         btnStartDownloadUpdate.innerHTML = '<span>🔄 Повторить попытку</span>';
-        if (btnPostponeUpdate) btnPostponeUpdate.disabled = false;
-
-        let friendlyError = (err && err.message) || 'Неизвестная ошибка';
-        if (friendlyError.includes('EBUSY') || friendlyError.includes('locked')) {
-          friendlyError = 'Файл программы занят. Закройте другие копии Orbshacker и повторите.';
-        } else if (friendlyError.includes('SHA-256')) {
-          friendlyError = 'Ошибка проверки контрольной суммы файла. Попробуйте снова.';
-        } else if (friendlyError.includes('timeout') || friendlyError.includes('ETIMEDOUT')) {
-          friendlyError = 'Таймаут соединения. Проверьте подключение к интернету и повторите.';
-        } else if (friendlyError.includes('404')) {
-          friendlyError = 'Файл обновления не найден в релизе на GitHub.';
-        }
-
-        if (updateProgressText) updateProgressText.textContent = `Ошибка: ${friendlyError}`;
-        addLog(`Ошибка при установке обновления: ${friendlyError}`, 'error');
       }
-    });
+      if (btnPostponeUpdate) btnPostponeUpdate.disabled = false;
+
+      let friendlyError = (err && err.message) || String(err || 'Неизвестная ошибка');
+      if (friendlyError.includes('EBUSY') || friendlyError.includes('locked')) {
+        friendlyError = 'Файл программы занят. Закройте другие копии Orbshacker и повторите.';
+      } else if (friendlyError.includes('SHA-256')) {
+        friendlyError = 'Ошибка проверки контрольной суммы файла. Попробуйте снова.';
+      } else if (friendlyError.includes('timeout') || friendlyError.includes('ETIMEDOUT')) {
+        friendlyError = 'Таймаут соединения. Проверьте подключение к интернету и повторите.';
+      } else if (friendlyError.includes('404')) {
+        friendlyError = 'Файл обновления не найден в релизе на GitHub.';
+      }
+
+      if (updateProgressText) updateProgressText.textContent = `Ошибка: ${friendlyError}`;
+      addLog(`Ошибка при установке обновления: ${friendlyError}`, 'error');
+    }
+  }
+
+  if (btnStartDownloadUpdate) {
+    btnStartDownloadUpdate.addEventListener('click', () => startDownloadAndInstallUpdate(false));
   }
 
   if (window.orbshacker && window.orbshacker.onUpdateProgress) {
@@ -2034,10 +2061,13 @@
         } catch (_) {}
       }
 
-      // 9. Silently check for updates from GitHub in background
+      // 9. Silently check for updates from GitHub in background (on startup & every 30 min)
       setTimeout(() => {
         checkForAppUpdates(false);
       }, 1500);
+      setInterval(() => {
+        checkForAppUpdates(false);
+      }, 30 * 60 * 1000);
     } catch (err) {
       addLog(`Error initializing app: ${err.message}`, 'error');
     }

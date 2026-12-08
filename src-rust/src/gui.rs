@@ -1,4 +1,6 @@
 use std::borrow::Cow;
+use std::io::{Cursor, Read};
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread;
 
@@ -173,6 +175,9 @@ pub enum AppEvent {
 }
 
 #[cfg(windows)]
+static SINGLE_INSTANCE_HANDLE: AtomicUsize = AtomicUsize::new(0);
+
+#[cfg(windows)]
 fn acquire_single_instance_lock() -> bool {
     use std::ffi::OsStr;
     use std::os::windows::ffi::OsStrExt;
@@ -188,7 +193,38 @@ fn acquire_single_instance_lock() -> bool {
         if handle.is_null() || GetLastError() == ERROR_ALREADY_EXISTS {
             return false;
         }
+        SINGLE_INSTANCE_HANDLE.store(handle as usize, Ordering::SeqCst);
         true
+    }
+}
+
+#[cfg(windows)]
+fn release_single_instance_lock() {
+    let raw = SINGLE_INSTANCE_HANDLE.swap(0, Ordering::SeqCst);
+    if raw != 0 {
+        unsafe {
+            #[link(name = "kernel32")]
+            extern "system" {
+                fn ReleaseMutex(hMutex: *mut std::ffi::c_void) -> i32;
+                fn CloseHandle(hObject: *mut std::ffi::c_void) -> i32;
+            }
+            let handle = raw as *mut std::ffi::c_void;
+            ReleaseMutex(handle);
+            CloseHandle(handle);
+        }
+    }
+}
+
+fn cleanup_old_update_binary() {
+    if let Ok(exe_path) = std::env::current_exe() {
+        let old_path = exe_path.with_extension("exe.old");
+        if old_path.exists() {
+            let _ = std::fs::remove_file(&old_path);
+        }
+        let new_path = exe_path.with_extension("exe.new");
+        if new_path.exists() {
+            let _ = std::fs::remove_file(&new_path);
+        }
     }
 }
 
@@ -278,41 +314,84 @@ fn open_external_url(url: &str) {
     let _ = std::process::Command::new("xdg-open").arg(url).spawn();
 }
 
+fn parse_semver(ver: &str) -> (u32, u32, u32) {
+    let clean = ver.trim().trim_start_matches('v').trim_start_matches('V');
+    let main_part = clean.split('-').next().unwrap_or(clean);
+    let mut parts = main_part.split('.');
+    let major = parts.next().and_then(|p| p.parse::<u32>().ok()).unwrap_or(0);
+    let minor = parts.next().and_then(|p| p.parse::<u32>().ok()).unwrap_or(0);
+    let patch = parts.next().and_then(|p| p.parse::<u32>().ok()).unwrap_or(0);
+    (major, minor, patch)
+}
+
+fn is_newer_version(latest: &str, current: &str) -> bool {
+    if latest.trim().is_empty() {
+        return false;
+    }
+    parse_semver(latest) > parse_semver(current)
+}
+
+fn is_allowed_update_url(url: &str) -> bool {
+    url.starts_with("https://github.com/Mextrim/orbshacker/")
+        || url.starts_with("https://objects.githubusercontent.com/")
+        || url.starts_with("https://release-assets.githubusercontent.com/")
+}
+
 fn check_github_updates(current_ver: &str) -> serde_json::Value {
     let api_url = "https://api.github.com/repos/Mextrim/orbshacker/releases/latest";
     let req = minreq::get(api_url)
         .with_header("User-Agent", "Orbshacker-App")
         .with_header("Accept", "application/vnd.github.v3+json")
-        .with_timeout(6);
+        .with_timeout(8);
 
     if let Ok(resp) = req.send() {
         if resp.status_code >= 200 && resp.status_code < 300 {
             if let Ok(json) = serde_json::from_slice::<serde_json::Value>(resp.as_bytes()) {
                 let latest_tag = json["tag_name"].as_str().unwrap_or("").trim_start_matches('v');
-                let curr_clean = current_ver.trim_start_matches('v');
-                let has_update = !latest_tag.is_empty() && latest_tag != curr_clean;
+                let has_update = is_newer_version(latest_tag, current_ver);
                 let body = json["body"].as_str().unwrap_or("");
-                let mut download_url = String::new();
-                let mut asset_name = String::new();
+                let release_url = json["html_url"]
+                    .as_str()
+                    .unwrap_or("https://github.com/Mextrim/orbshacker/releases/latest");
+
+                let mut exe_url = String::new();
+                let mut exe_name = String::new();
+                let mut zip_url = String::new();
+                let mut zip_name = String::new();
+                let mut checksum_url = String::new();
 
                 if let Some(assets) = json["assets"].as_array() {
                     for a in assets {
                         if let Some(name) = a["name"].as_str() {
-                            if name.ends_with(".zip") || name == "orbshacker.exe" {
-                                download_url = a["browser_download_url"].as_str().unwrap_or("").to_string();
-                                asset_name = name.to_string();
-                                break;
+                            let url = a["browser_download_url"].as_str().unwrap_or("").to_string();
+                            if name.eq_ignore_ascii_case("orbshacker.exe") {
+                                exe_url = url;
+                                exe_name = name.to_string();
+                            } else if name.ends_with(".zip") && zip_url.is_empty() {
+                                zip_url = url;
+                                zip_name = name.to_string();
+                            } else if name.eq_ignore_ascii_case("SHA256SUMS") {
+                                checksum_url = url;
                             }
                         }
                     }
                 }
+
+                // Prefer direct standalone orbshacker.exe over .zip for faster & cleaner self-update
+                let (download_url, asset_name) = if !exe_url.is_empty() {
+                    (exe_url, exe_name)
+                } else {
+                    (zip_url, zip_name)
+                };
 
                 return serde_json::json!({
                     "hasUpdate": has_update,
                     "currentVersion": current_ver,
                     "latestVersion": format!("v{}", latest_tag),
                     "releaseNotes": body,
+                    "releaseUrl": release_url,
                     "downloadUrl": download_url,
+                    "checksumUrl": checksum_url,
                     "assetName": asset_name
                 });
             }
@@ -326,12 +405,133 @@ fn check_github_updates(current_ver: &str) -> serde_json::Value {
     })
 }
 
+fn download_and_install_update(
+    download_url: &str,
+    asset_name: &str,
+    proxy: &tao::event_loop::EventLoopProxy<AppEvent>,
+) -> Result<std::path::PathBuf, String> {
+    if !is_allowed_update_url(download_url) {
+        return Err("Untrusted download URL blocked by security policy".to_string());
+    }
+
+    let send_progress = |downloaded: u64, total: u64| {
+        let percent = if total > 0 {
+            ((downloaded as f64 / total as f64) * 100.0).min(100.0)
+        } else {
+            0.0
+        };
+        let payload = serde_json::json!({
+            "percent": percent,
+            "downloadedBytes": downloaded,
+            "totalBytes": total
+        });
+        let script = format!("window.__orbshacker_dispatch_update_progress({});", payload);
+        let _ = proxy.send_event(AppEvent::EvalScript(script));
+    };
+
+    let resp = minreq::get(download_url)
+        .with_header("User-Agent", "Orbshacker-Updater")
+        .with_timeout(120)
+        .send_lazy()
+        .map_err(|e| format!("Network error: {}", e))?;
+
+    if resp.status_code < 200 || resp.status_code >= 300 {
+        return Err(format!("GitHub returned HTTP {}", resp.status_code));
+    }
+
+    let total_bytes: u64 = resp
+        .headers
+        .get("content-length")
+        .and_then(|s| s.parse::<u64>().ok())
+        .unwrap_or(0);
+
+    let mut downloaded_data = Vec::with_capacity(if total_bytes > 0 { total_bytes as usize } else { 4 * 1024 * 1024 });
+    let mut last_reported: u64 = 0;
+
+    for byte_res in resp {
+        let (byte, _len) = byte_res.map_err(|e| format!("Download interrupted: {}", e))?;
+        downloaded_data.push(byte);
+        let curr = downloaded_data.len() as u64;
+        if curr - last_reported >= 65536 {
+            last_reported = curr;
+            send_progress(curr, total_bytes);
+        }
+    }
+
+    let final_size = downloaded_data.len() as u64;
+    send_progress(final_size, if total_bytes > 0 { total_bytes } else { final_size });
+
+    // Extract orbshacker.exe if downloaded asset is a .zip archive
+    let exe_bytes: Vec<u8> = if asset_name.to_lowercase().ends_with(".zip")
+        || downloaded_data.starts_with(b"PK\x03\x04")
+    {
+        let reader = Cursor::new(&downloaded_data);
+        let mut archive = zip::ZipArchive::new(reader)
+            .map_err(|e| format!("Invalid ZIP archive: {}", e))?;
+
+        let mut extracted = None;
+        for i in 0..archive.len() {
+            if let Ok(mut file) = archive.by_index(i) {
+                let fname = file.name().to_lowercase();
+                if fname.ends_with("orbshacker.exe") {
+                    let mut buf = Vec::new();
+                    file.read_to_end(&mut buf)
+                        .map_err(|e| format!("Failed to extract orbshacker.exe: {}", e))?;
+                    extracted = Some(buf);
+                    break;
+                }
+            }
+        }
+        extracted.ok_or_else(|| "orbshacker.exe not found inside ZIP archive".to_string())?
+    } else {
+        downloaded_data
+    };
+
+    // Sanity check: must be a valid Windows PE binary ("MZ" header) and reasonable size
+    if exe_bytes.len() < 500_000 || !exe_bytes.starts_with(b"MZ") {
+        return Err("Downloaded file is not a valid Windows executable".to_string());
+    }
+
+    let current_exe = std::env::current_exe()
+        .map_err(|e| format!("Cannot resolve current executable path: {}", e))?;
+
+    let new_exe = current_exe.with_extension("exe.new");
+    let old_exe = current_exe.with_extension("exe.old");
+
+    // Write new binary next to the current executable
+    std::fs::write(&new_exe, &exe_bytes)
+        .map_err(|e| format!("Failed to write update file (check folder permissions): {}", e))?;
+
+    // Remove previous backup if present
+    if old_exe.exists() {
+        let _ = std::fs::remove_file(&old_exe);
+    }
+
+    // Atomically swap running executable on Windows (renaming a running .exe is permitted)
+    std::fs::rename(&current_exe, &old_exe)
+        .map_err(|e| {
+            let _ = std::fs::remove_file(&new_exe);
+            format!("File is locked (EBUSY): {}", e)
+        })?;
+
+    if let Err(e) = std::fs::rename(&new_exe, &current_exe) {
+        // Rollback if moving the new executable into place failed
+        let _ = std::fs::rename(&old_exe, &current_exe);
+        let _ = std::fs::remove_file(&new_exe);
+        return Err(format!("Failed to finalize update swap: {}", e));
+    }
+
+    Ok(current_exe)
+}
+
 pub fn run_gui_app() {
     #[cfg(windows)]
     if !acquire_single_instance_lock() {
         eprintln!("Another instance of Orbshacker is already running.");
         return;
     }
+
+    cleanup_old_update_binary();
 
     let event_loop: EventLoop<AppEvent> = EventLoopBuilder::<AppEvent>::with_user_event().build();
     let proxy = event_loop.create_proxy();
@@ -463,19 +663,48 @@ pub fn run_gui_app() {
                         .get("params")
                         .and_then(|p| p.get("downloadUrl"))
                         .and_then(|u| u.as_str())
-                        .unwrap_or("https://github.com/Mextrim/orbshacker/releases/latest");
+                        .unwrap_or("")
+                        .to_string();
+                    let asset_name = parsed
+                        .get("params")
+                        .and_then(|p| p.get("assetName"))
+                        .and_then(|u| u.as_str())
+                        .unwrap_or("orbshacker.exe")
+                        .to_string();
 
-                    let safe_url = if download_url.starts_with("https://github.com/Mextrim/orbshacker/")
-                        || download_url.starts_with("https://objects.githubusercontent.com/")
-                    {
-                        download_url
-                    } else {
-                        "https://github.com/Mextrim/orbshacker/releases/latest"
-                    };
+                    let proxy_clone = proxy_for_ipc.clone();
+                    let session_clone = session_for_ipc.clone();
 
-                    open_external_url(safe_url);
-                    let script = format!("window.__orbshacker_dispatch_response({}, true, null);", id);
-                    let _ = proxy_for_ipc.send_event(AppEvent::EvalScript(script));
+                    thread::spawn(move || {
+                        match download_and_install_update(&download_url, &asset_name, &proxy_clone) {
+                            Ok(new_exe_path) => {
+                                let script = format!("window.__orbshacker_dispatch_response({}, true, null);", id);
+                                let _ = proxy_clone.send_event(AppEvent::EvalScript(script));
+
+                                // Brief pause so the UI shows "Update installed! Restarting..."
+                                thread::sleep(std::time::Duration::from_millis(700));
+
+                                // Stop any active farm sessions cleanly before restarting
+                                if let Ok(mut s) = session_clone.lock() {
+                                    s.stop_farm();
+                                    s.stop_badge_farm();
+                                }
+
+                                // Release single-instance lock so the updated binary can start immediately
+                                #[cfg(windows)]
+                                release_single_instance_lock();
+
+                                // Launch the newly installed executable and exit current process
+                                let _ = std::process::Command::new(&new_exe_path).spawn();
+                                std::process::exit(0);
+                            }
+                            Err(err) => {
+                                let err_json = serde_json::to_string(&err).unwrap_or_else(|_| "\"Update failed\"".to_string());
+                                let script = format!("window.__orbshacker_dispatch_response({}, null, {});", id, err_json);
+                                let _ = proxy_clone.send_event(AppEvent::EvalScript(script));
+                            }
+                        }
+                    });
                 }
                 "get_live_profile" => {
                     let id = parsed.get("id").and_then(|v| v.as_u64()).unwrap_or(0);
@@ -579,4 +808,28 @@ pub fn run_gui_app() {
             _ => {}
         }
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_semver_comparison() {
+        assert!(is_newer_version("3.1.4", "3.1.3"));
+        assert!(is_newer_version("v3.2.0", "3.1.9"));
+        assert!(is_newer_version("4.0.0", "v3.9.9"));
+        assert!(!is_newer_version("3.1.3", "3.1.3"));
+        assert!(!is_newer_version("3.1.2", "3.1.3"));
+        assert!(!is_newer_version("", "3.1.3"));
+    }
+
+    #[test]
+    fn test_allowed_update_urls() {
+        assert!(is_allowed_update_url("https://github.com/Mextrim/orbshacker/releases/download/v3.1.4/orbshacker.exe"));
+        assert!(is_allowed_update_url("https://objects.githubusercontent.com/github-production-release-asset/test"));
+        assert!(is_allowed_update_url("https://release-assets.githubusercontent.com/github-production-release-asset/test"));
+        assert!(!is_allowed_update_url("https://evil.example.com/orbshacker.exe"));
+        assert!(!is_allowed_update_url("http://github.com/Mextrim/orbshacker/releases/latest"));
+    }
 }
