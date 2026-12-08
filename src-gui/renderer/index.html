@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <title>ORBSHACKER</title>
+  <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -11,26 +12,21 @@
     <div class="titlebar-brand">
       <img src="assets/icon.png" class="titlebar-app-icon" alt="Orbshacker" />
       <span data-i18n="app_title">ORBSHACKER</span>
-      <span id="appVersionBadge" style="font-size: 10px; color: var(--accent-green); background: rgba(16, 185, 129, 0.12); padding: 2px 6px; border-radius: 4px;">v3.1.4</span>
+      <span id="appVersionBadge" style="font-size: 10px; color: var(--accent-green); background: rgba(16, 185, 129, 0.12); padding: 2px 6px; border-radius: 4px;">v3.1.5</span>
       <button id="btnUpdateAvailable" class="update-badge-pill" style="display: none;" title="Доступна новая версия!">
-        <span class="update-icon">🔥</span>
-        <span id="updateAvailableText">v3.1.4</span>
+        <i class="fa-solid fa-fire-flame-curved update-icon"></i>
+        <span id="updateAvailableText">v3.1.5</span>
       </button>
     </div>
 
     <div class="titlebar-center">
       <div class="discord-badge">
-        <svg class="discord-svg-icon" width="14" height="11" viewBox="0 0 127.14 96.36" fill="currentColor">
-          <path d="M107.7,8.07A105.15,105.15,0,0,0,81.47,0a72.06,72.06,0,0,0-3.36,6.83A97.68,97.68,0,0,0,49,6.83,72.37,72.37,0,0,0,45.64,0,105.89,105.89,0,0,0,19.39,8.09C2.79,32.65-1.71,56.6.54,80.21h0A105.73,105.73,0,0,0,32.71,96.36,77.7,77.7,0,0,0,39.6,85.25a68.42,68.42,0,0,1-10.85-5.18c.91-.66,1.8-1.34,2.66-2a75.57,75.57,0,0,0,64.32,0c.87.71,1.76,1.39,2.66,2a68.68,68.68,0,0,1-10.87,5.19,77,77,0,0,0,6.89,11.1A105.25,105.25,0,0,0,126.6,80.22h0C129.24,52.84,122.09,29.11,107.7,8.07ZM42.45,65.69C36.18,65.69,31,60,31,53s5-12.74,11.43-12.74S54,45.91,53.89,53,48.84,65.69,42.45,65.69Zm42.24,0C78.41,65.69,73.25,60,73.25,53s5-12.74,11.44-12.74S96.23,45.91,96.12,53,91.08,65.69,84.69,65.69Z"/>
-        </svg>
+        <i class="fa-brands fa-discord discord-svg-icon"></i>
         <span class="status-dot"></span>
         <span id="discordStatusText" data-i18n="status_connected">Discord подключён</span>
       </div>
       <div id="rpcBroadcastBadge" class="rpc-status-pill" title="Discord Rich Presence: статус и ход фарма автоматически транслируются в ваш профиль Discord">
-        <svg class="rpc-antenna-icon" width="12" height="12" viewBox="0 0 16 16" fill="currentColor">
-          <circle cx="8" cy="8" r="2.5"/>
-          <path d="M4.93 4.93a4.34 4.34 0 0 0 0 6.14M11.07 4.93a4.34 4.34 0 0 1 0 6.14M2.81 2.81a7.34 7.34 0 0 0 0 10.38M13.19 2.81a7.34 7.34 0 0 1 0 10.38" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
-        </svg>
+        <i class="fa-solid fa-tower-broadcast rpc-antenna-icon"></i>
         <span class="rpc-pulse-dot"></span>
         <span id="rpcBroadcastText">RPC В сети</span>
       </div>
@@ -40,9 +36,9 @@
       <!-- Custom Theme Dropdown -->
       <div class="custom-dropdown">
         <button id="themeDropdownBtn" class="dropdown-btn" title="Сменить тему оформления">
-          <span>🎨</span>
+          <i class="fa-solid fa-palette fa-icon-accent"></i>
           <span id="currentThemeLabel">Кибер Неон</span>
-          <svg class="dropdown-chevron" width="8" height="5" viewBox="0 0 8 5" fill="none"><path d="M1 1L4 4L7 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <i class="fa-solid fa-chevron-down dropdown-chevron"></i>
         </button>
         <div id="themeDropdownMenu" class="dropdown-menu">
           <button class="dropdown-item selected" data-theme-val="cyber"><span>⚡ Кибер Неон</span><span class="check">✓</span></button>
@@ -73,7 +69,7 @@
         <button id="langDropdownBtn" class="dropdown-btn" title="Выбрать язык интерфейса">
           <span id="currentLangFlag">🇷🇺</span>
           <span id="currentLangLabel">Русский</span>
-          <svg class="dropdown-chevron" width="8" height="5" viewBox="0 0 8 5" fill="none"><path d="M1 1L4 4L7 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <i class="fa-solid fa-chevron-down dropdown-chevron"></i>
         </button>
         <div id="langDropdownMenu" class="dropdown-menu">
           <button class="dropdown-item selected" data-lang-val="ru"><span>🇷🇺 Русский</span><span class="check">✓</span></button>
@@ -85,30 +81,20 @@
         </div>
       </div>
 
-            <button id="btnMiniMode" class="win-btn" title="Компактный плавающий мини-виджет (Overlay)">
-        <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor">
-          <path d="M9.828.722a.5.5 0 0 1 .354.146l4.95 4.95a.5.5 0 0 1 0 .707c-.48.48-1.072.588-1.503.588-.177 0-.335-.018-.46-.039l-3.134 3.134a5.927 5.927 0 0 1 .16 1.013c.046.702-.032 1.687-.72 2.375a.5.5 0 0 1-.707 0l-2.829-2.828-3.182 3.182c-.195.195-1.219.9-1.414.704-.195-.195.51-1.22.704-1.414l3.182-3.182-2.828-2.829a.5.5 0 0 1 0-.707c.688-.688 1.673-.767 2.375-.72a5.922 5.922 0 0 1 1.013.16l3.134-3.133a2.772 2.772 0 0 1-.04-.461c0-.43.108-1.022.589-1.503a.5.5 0 0 1 .353-.146z"/>
-        </svg>
+      <button id="btnMiniMode" class="win-btn" title="Компактный плавающий мини-виджет (Overlay)">
+        <i class="fa-solid fa-thumbtack"></i>
       </button>
       <button id="btnSettings" class="win-btn" title="Настройки">
-        <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor">
-          <path d="M8 4.75a3.25 3.25 0 1 0 0 6.5 3.25 3.25 0 0 0 0-6.5zM9.46 1.5H6.54l-.4 1.59a5.94 5.94 0 0 0-1.43.83l-1.57-.45-1.46 2.53 1.17 1.15c-.07.45-.11.91-.11 1.38 0 .47.04.93.11 1.38l-1.17 1.15 1.46 2.53 1.57-.45c.44.33.92.61 1.43.83l.4 1.59h2.92l.4-1.59c.51-.22.99-.5 1.43-.83l1.57.45 1.46-2.53-1.17-1.15c.07-.45.11-.91.11-1.38 0-.47-.04-.93-.11-1.38l1.17-1.15-1.46-2.53-1.57.45a5.94 5.94 0 0 0-1.43-.83l-.4-1.59z"/>
-        </svg>
+        <i class="fa-solid fa-gear"></i>
       </button>
       <button id="btnMinimize" class="win-btn" title="Свернуть">
-        <svg width="11" height="11" viewBox="0 0 12 12">
-          <line x1="1" y1="6" x2="11" y2="6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-        </svg>
+        <i class="fa-solid fa-minus"></i>
       </button>
       <button id="btnMaximize" class="win-btn" title="Развернуть">
-        <svg width="11" height="11" viewBox="0 0 12 12">
-          <rect x="1.5" y="1.5" width="9" height="9" rx="1.5" stroke="currentColor" stroke-width="1.3" fill="none"/>
-        </svg>
+        <i class="fa-regular fa-square"></i>
       </button>
       <button id="btnClose" class="win-btn close" title="Закрыть">
-        <svg width="11" height="11" viewBox="0 0 12 12">
-          <path d="M2.2 2.2L9.8 9.8M9.8 2.2L2.2 9.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-        </svg>
+        <i class="fa-solid fa-xmark"></i>
       </button>
     </div>
   </div>
@@ -116,17 +102,17 @@
   <!-- Navigation Tabs -->
     <div class="tabs-nav">
     <button class="tab-btn active" data-tab="quests">
-      <span>🔥</span>
+      <i class="fa-solid fa-fire fa-tab-icon fa-icon-orange"></i>
       <span data-i18n="tab_quests">Задания (Orbs)</span>
-      <span class="tab-counter-badge" id="questsCountBadge">8</span>
+      <span class="tab-counter-badge" id="questsCountBadge">15</span>
     </button>
     <button class="tab-btn" data-tab="badges">
-      <span>🏆</span>
+      <i class="fa-solid fa-trophy fa-tab-icon fa-icon-gold"></i>
       <span data-i18n="tab_badges">Значки Профиля</span>
       <span class="tab-counter-badge">356</span>
     </button>
     <button class="tab-btn" data-tab="custom">
-      <span>🎮</span>
+      <i class="fa-solid fa-gamepad fa-tab-icon fa-icon-purple"></i>
       <span data-i18n="tab_custom">Своя Игра</span>
       <span class="tab-counter-badge tab-badge-pro">PRO</span>
     </button>
@@ -137,7 +123,7 @@
 
     <!-- Risk Warning Banner -->
     <div class="risk-warning-banner" role="alert">
-      <span class="risk-warning-icon">⚠️</span>
+      <i class="fa-solid fa-triangle-exclamation risk-warning-icon"></i>
       <div class="risk-warning-content">
         <strong class="risk-warning-title" data-i18n="risk_warning_title">Используйте программу для фарма заданий на свой страх и риск.</strong>
         <span class="risk-warning-desc" data-i18n="risk_warning_desc">Discord усилил проверки и может временно отключить вам доступ к заданиям (Discord Quests).</span>
@@ -170,11 +156,13 @@
               <span class="orb-logo" style="width: 14px; height: 14px;"></span>
               <span id="btnFarmAllText" data-i18n="farm_all">ФАРМИТЬ ВСЕ КВЕСТЫ (+4,900 Orbs)</span>
             </button>
-            <button id="btnOpenDiscord" class="btn btn-secondary" data-i18n="open_discord">
-              Открыть квесты Discord
+            <button id="btnOpenDiscord" class="btn btn-secondary">
+              <i class="fa-brands fa-discord"></i>
+              <span data-i18n="open_discord">Открыть квесты Discord</span>
             </button>
-            <button id="btnStopFarm" class="btn btn-danger" style="display: none;" data-i18n="stop_farm">
-              Остановить фарм
+            <button id="btnStopFarm" class="btn btn-danger" style="display: none;">
+              <i class="fa-solid fa-stop"></i>
+              <span data-i18n="stop_farm">Остановить фарм</span>
             </button>
           </div>
         </div>
@@ -209,7 +197,7 @@
         <div class="badge-card-header">
           <div class="badge-title-group">
             <div class="badge-title-with-pill">
-              <span class="badge-header-icon">🎮</span>
+              <i class="fa-solid fa-gamepad badge-header-icon fa-icon-accent"></i>
               <h3 data-i18n="badge_games_title">Сыграйте в другие обнаруживаемые игры на ПК</h3>
               <span class="badge-counter-pill">356 игр</span>
             </div>
@@ -217,19 +205,19 @@
           </div>
           <div class="badge-action-bar">
             <button id="btnFarmAll100" class="btn btn-primary btn-glow">
-              <span class="btn-icon">✨</span>
+              <i class="fa-solid fa-wand-magic-sparkles btn-icon"></i>
               <span data-i18n="farm_all_100_btn">Фармить ВСЕ 356 игр</span>
             </button>
             <button id="btnFarmNext10" class="btn btn-secondary">
-              <span class="btn-icon">⚡</span>
+              <i class="fa-solid fa-bolt btn-icon fa-icon-gold"></i>
               <span data-i18n="farm_next_10_btn">Фармить +10 игр</span>
             </button>
             <button id="btnFarmNext2" class="btn btn-secondary">
-              <span class="btn-icon">🎯</span>
+              <i class="fa-solid fa-bullseye btn-icon fa-icon-cyan"></i>
               <span data-i18n="farm_next_2_btn">Фармить +5 игр</span>
             </button>
             <button id="btnStopBadges" class="btn btn-danger" style="display: none;">
-              <span class="btn-icon">⏹</span>
+              <i class="fa-solid fa-stop btn-icon"></i>
               <span data-i18n="stop_badge_btn">Остановить игры</span>
             </button>
           </div>
@@ -238,9 +226,9 @@
           <div class="badge-speed-row">
             <span class="speed-label" data-i18n="speed_label">⚡ Сессия (по 5 игр параллельно):</span>
             <div class="speed-presets" id="badgeSpeedPresets">
-              <button class="preset-chip active" data-badge-speed="305" title="5 минут — интервал Heartbeat Discord. 5 игр одновременно каждые 5 мин!">⚡ 5 мин (100% зачёт Discord)</button>
-              <button class="preset-chip" data-badge-speed="420" title="7 минут — гарантированная фиксация с запасом">🚀 7 мин (Гарантированно)</button>
-              <button class="preset-chip" data-badge-speed="600" title="10 минут — максимальная надёжность">🛡️ 10 мин (С запасом)</button>
+              <button class="preset-chip active" data-badge-speed="305" title="5 минут — интервал Heartbeat Discord. 5 игр одновременно каждые 5 мин!"><i class="fa-solid fa-bolt fa-icon-gold"></i> 5 мин (100% зачёт Discord)</button>
+              <button class="preset-chip" data-badge-speed="420" title="7 минут — гарантированная фиксация с запасом"><i class="fa-solid fa-rocket fa-icon-cyan"></i> 7 мин (Гарантированно)</button>
+              <button class="preset-chip" data-badge-speed="600" title="10 минут — максимальная надёжность"><i class="fa-solid fa-shield-halved fa-icon-green"></i> 10 мин (С запасом)</button>
             </div>
           </div>
         </div>
@@ -259,7 +247,7 @@
         <!-- Searchable Detectable Games Catalog -->
         <div class="games-filter-bar">
           <div class="search-input-wrapper">
-            <span class="search-icon">🔍</span>
+            <i class="fa-solid fa-magnifying-glass search-icon"></i>
             <input type="text" id="gamesSearchInput" class="search-input" placeholder="Поиск по 356 играм (GTA VI, CS2, Dota 2, Rust...)" />
           </div>
           <span id="catalogCountLabel" class="catalog-badge">356 игр готово</span>
@@ -268,47 +256,47 @@
         <!-- Interactive Category Filters -->
         <div class="category-filters-row" id="categoryFiltersRow">
           <button class="category-chip active" data-cat="all">
-            <span class="cat-emoji">🎮</span>
+            <i class="fa-solid fa-gamepad cat-emoji fa-icon-accent"></i>
             <span class="cat-label">Все</span>
             <span class="cat-count" id="catCountAll">356</span>
           </button>
           <button class="category-chip" data-cat="top2026">
-            <span class="cat-emoji">🔥</span>
+            <i class="fa-solid fa-fire cat-emoji fa-icon-orange"></i>
             <span class="cat-label">Топ 2026</span>
             <span class="cat-count" id="catCountTop2026">19</span>
           </button>
           <button class="category-chip" data-cat="shooter">
-            <span class="cat-emoji">🎯</span>
+            <i class="fa-solid fa-crosshairs cat-emoji fa-icon-cyan"></i>
             <span class="cat-label">Шутеры</span>
             <span class="cat-count" id="catCountShooter">65</span>
           </button>
           <button class="category-chip" data-cat="rpg">
-            <span class="cat-emoji">⚔️</span>
+            <i class="fa-solid fa-dragon cat-emoji fa-icon-purple"></i>
             <span class="cat-label">RPG / Экшен</span>
             <span class="cat-count" id="catCountRpg">67</span>
           </button>
           <button class="category-chip" data-cat="moba">
-            <span class="cat-emoji">👑</span>
+            <i class="fa-solid fa-crown cat-emoji fa-icon-gold"></i>
             <span class="cat-label">MOBA & Кооп</span>
             <span class="cat-count" id="catCountMoba">29</span>
           </button>
           <button class="category-chip" data-cat="survival">
-            <span class="cat-emoji">🌲</span>
+            <i class="fa-solid fa-campground cat-emoji fa-icon-green"></i>
             <span class="cat-label">Выживание</span>
             <span class="cat-count" id="catCountSurvival">46</span>
           </button>
           <button class="category-chip" data-cat="racing">
-            <span class="cat-emoji">🏎️</span>
+            <i class="fa-solid fa-car-side cat-emoji fa-icon-red"></i>
             <span class="cat-label">Симуляторы</span>
             <span class="cat-count" id="catCountRacing">39</span>
           </button>
           <button class="category-chip" data-cat="horror">
-            <span class="cat-emoji">👻</span>
+            <i class="fa-solid fa-skull cat-emoji fa-icon-red"></i>
             <span class="cat-label">Хорроры</span>
             <span class="cat-count" id="catCountHorror">16</span>
           </button>
           <button class="category-chip" data-cat="strategy">
-            <span class="cat-emoji">🏰</span>
+            <i class="fa-solid fa-chess-rook cat-emoji fa-icon-purple"></i>
             <span class="cat-label">Стратегии</span>
             <span class="cat-count" id="catCountStrategy">20</span>
           </button>
@@ -323,7 +311,7 @@
         <div class="badge-card-header">
           <div class="badge-title-group">
             <div class="badge-title-with-pill">
-              <span class="badge-header-icon">⏱</span>
+              <i class="fa-solid fa-stopwatch badge-header-icon fa-icon-green"></i>
               <h3 data-i18n="badge_hours_title">Наиграйте больше часов в играх на ПК</h3>
               <span class="badge-counter-pill">До 5 000+ часов</span>
             </div>
@@ -331,15 +319,15 @@
           </div>
           <div class="badge-action-bar">
             <button id="btnStartHoursFarm" class="btn btn-primary btn-glow">
-              <span class="btn-icon">▶</span>
+              <i class="fa-solid fa-play btn-icon"></i>
               <span data-i18n="farm_hours_btn">Запустить фарм часов</span>
             </button>
             <button id="btnStartAfkFarm" class="btn btn-secondary">
-              <span class="btn-icon">♾</span>
+              <i class="fa-solid fa-infinity btn-icon fa-icon-accent"></i>
               <span data-i18n="farm_afk_btn">Бесконечный AFK-фарм (онлайн)</span>
             </button>
             <button id="btnStopHoursFarm" class="btn btn-danger" style="display: none;">
-              <span class="btn-icon">⏹</span>
+              <i class="fa-solid fa-stop btn-icon"></i>
               <span data-i18n="stop_hours_btn">Остановить фарм часов</span>
             </button>
           </div>
@@ -428,13 +416,15 @@
 
           <div style="display: flex; align-items: center; gap: 12px; margin-top: 8px;">
             <button id="btnLaunchCustomGame" class="btn btn-primary">
+              <i class="fa-solid fa-rocket"></i>
               <span data-i18n="custom_start_btn">Запустить игру в Discord</span>
             </button>
             <button id="btnStopCustomGame" class="btn btn-danger" style="display: none;">
+              <i class="fa-solid fa-stop"></i>
               <span data-i18n="custom_stop_btn">Закрыть процесс</span>
             </button>
             <span id="customRunningLabel" style="font-size: 12px; color: var(--accent-green); display: none; font-weight: 600;">
-              ● Процесс активен в Discord
+              <i class="fa-solid fa-circle-dot"></i> Процесс активен в Discord
             </span>
           </div>
         </div>
@@ -444,15 +434,18 @@
     <!-- Live Telemetry Drawer -->
     <div class="telemetry-card">
       <div class="telemetry-header">
-        <span data-i18n="telemetry">Логи и телеметрия</span>
+        <span style="display: inline-flex; align-items: center; gap: 6px;">
+          <i class="fa-solid fa-terminal fa-icon-accent"></i>
+          <span data-i18n="telemetry">Логи и телеметрия</span>
+        </span>
         <div style="display: flex; align-items: center; gap: 8px;">
-          <button id="btnCopyLogs" class="telemetry-action-btn" title="Скопировать все логи в буфер обмена">📋 Скопировать</button>
-          <button id="btnExportStats" class="telemetry-action-btn" title="Экспорт отчета о фарме в JSON">📊 Экспорт</button>
-          <button id="btnClearLogs" class="telemetry-action-btn" data-i18n="clear_logs">🗑️ Очистить</button>
+          <button id="btnCopyLogs" class="telemetry-action-btn" title="Скопировать все логи в буфер обмена"><i class="fa-regular fa-copy"></i> Скопировать</button>
+          <button id="btnExportStats" class="telemetry-action-btn" title="Экспорт отчета о фарме в JSON"><i class="fa-solid fa-file-export"></i> Экспорт</button>
+          <button id="btnClearLogs" class="telemetry-action-btn"><i class="fa-regular fa-trash-can"></i> <span data-i18n="clear_logs">Очистить</span></button>
         </div>
       </div>
       <div id="telemetryLogs" class="telemetry-logs">
-        <div class="log-entry info">[Engine] Native Core v3.1.4 initialized.</div>
+        <div class="log-entry info">[Engine] Native Core v3.1.5 initialized.</div>
         <div class="log-entry success">[Discord] Connected to local IPC named pipe \\.\pipe\discord-ipc-0.</div>
       </div>
     </div>
@@ -609,16 +602,17 @@
         <div class="settings-update-box">
           <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
             <div style="display: flex; flex-direction: column; gap: 2px;">
-              <span style="font-size: 12px; font-weight: 700; color: var(--text-main);">Обновления с GitHub</span>
-              <span id="settingsUpdateStatus" style="font-size: 11px; color: var(--text-dim);">Версия: v3.1.4</span>
+              <span style="font-size: 12px; font-weight: 700; color: var(--text-main);"><i class="fa-brands fa-github fa-icon-accent"></i> Обновления с GitHub</span>
+              <span id="settingsUpdateStatus" style="font-size: 11px; color: var(--text-dim);">Версия: v3.1.5</span>
             </div>
             <button id="btnCheckUpdateManual" class="btn btn-secondary" style="padding: 5px 12px; font-size: 11px; white-space: nowrap;">
-              <span>🔄 Проверить</span>
+              <i class="fa-solid fa-arrows-rotate"></i>
+              <span>Проверить</span>
             </button>
           </div>
           <label class="checkbox-label" style="margin-top: 8px; font-size: 11.5px;">
             <input type="checkbox" id="settingsAutoUpdateToggle" checked />
-            <span>⚡ Автоматически скачивать и устанавливать обновления</span>
+            <span><i class="fa-solid fa-bolt fa-icon-gold"></i> Автоматически скачивать и устанавливать обновления</span>
           </label>
         </div>
       </div>
@@ -633,16 +627,16 @@
     <div class="modal-content" style="max-width: 480px; text-align: left;">
       <div style="display: flex; justify-content: space-between; align-items: center;">
         <div style="display: flex; align-items: center; gap: 8px;">
-          <span style="font-size: 20px;">🚀</span>
+          <i class="fa-solid fa-rocket fa-icon-accent" style="font-size: 18px;"></i>
           <div class="modal-title" style="font-size: 16px;">Доступно обновление Orbshacker!</div>
         </div>
         <button id="btnUpdateModalClose" class="win-btn close" title="Закрыть"><svg width="11" height="11" viewBox="0 0 12 12"><path d="M2.2 2.2L9.8 9.8M9.8 2.2L2.2 9.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
       </div>
 
       <div class="update-version-badge">
-        <span>Текущая: <b id="updateCurrentVer">v3.1.4</b></span>
+        <span>Текущая: <b id="updateCurrentVer">v3.1.5</b></span>
         <span style="color: var(--accent-primary);">➔</span>
-        <span style="color: var(--accent-green); font-weight: 800;">Новая: <b id="updateNewVer">v3.1.4</b></span>
+        <span style="color: var(--accent-green); font-weight: 800;">Новая: <b id="updateNewVer">v3.1.5</b></span>
       </div>
 
       <div class="update-notes-box">
@@ -662,12 +656,14 @@
 
       <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px; flex-wrap: wrap; gap: 8px;">
         <button id="btnOpenReleaseGithub" class="btn btn-secondary" style="font-size: 11px; padding: 6px 12px;">
-          <span>🌐 Страница на GitHub</span>
+          <i class="fa-brands fa-github"></i>
+          <span>Страница на GitHub</span>
         </button>
         <div style="display: flex; gap: 8px;">
           <button id="btnPostponeUpdate" class="btn btn-secondary" style="font-size: 11px; padding: 6px 14px;">Позже</button>
           <button id="btnStartDownloadUpdate" class="btn btn-primary btn-glow" style="font-size: 11px; padding: 6px 16px;">
-            <span>⬇ Скачать и обновить</span>
+            <i class="fa-solid fa-download"></i>
+            <span>Скачать и обновить</span>
           </button>
         </div>
       </div>
@@ -711,8 +707,8 @@
         <span id="miniGameLabel">Фарм не запущен</span>
       </div>
       <div class="mini-controls">
-        <button id="btnMiniStop" class="mini-btn-stop" title="Остановить фарм">⏹</button>
-        <button id="btnMiniExpand" class="mini-btn-expand" title="Развернуть окно">🗖</button>
+        <button id="btnMiniStop" class="mini-btn-stop" title="Остановить фарм"><i class="fa-solid fa-stop"></i></button>
+        <button id="btnMiniExpand" class="mini-btn-expand" title="Развернуть окно"><i class="fa-solid fa-up-right-and-down-left-from-center"></i></button>
       </div>
     </div>
     <div class="mini-widget-body">

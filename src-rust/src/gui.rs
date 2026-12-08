@@ -20,6 +20,10 @@ const APP_JS: &str = include_str!("../frontend/app.js");
 const I18N_JS: &str = include_str!("../frontend/i18n.js");
 const ICON_PNG: &[u8] = include_bytes!("../frontend/assets/icon.png");
 const ICON_ICO: &[u8] = include_bytes!("../frontend/assets/icon.ico");
+const FA_CSS: &str = include_str!("../frontend/vendor/fontawesome/css/all.min.css");
+const FA_SOLID_WOFF2: &[u8] = include_bytes!("../frontend/vendor/fontawesome/webfonts/fa-solid-900.woff2");
+const FA_REGULAR_WOFF2: &[u8] = include_bytes!("../frontend/vendor/fontawesome/webfonts/fa-regular-400.woff2");
+const FA_BRANDS_WOFF2: &[u8] = include_bytes!("../frontend/vendor/fontawesome/webfonts/fa-brands-400.woff2");
 
 const BRIDGE_JS: &str = r#"
 (function() {
@@ -570,6 +574,10 @@ pub fn run_gui_app() {
                 "style.css" => (Cow::Borrowed(STYLE_CSS.as_bytes()), "text/css; charset=utf-8"),
                 "app.js" => (Cow::Borrowed(APP_JS.as_bytes()), "application/javascript; charset=utf-8"),
                 "i18n.js" => (Cow::Borrowed(I18N_JS.as_bytes()), "application/javascript; charset=utf-8"),
+                "vendor/fontawesome/css/all.min.css" => (Cow::Borrowed(FA_CSS.as_bytes()), "text/css; charset=utf-8"),
+                "vendor/fontawesome/webfonts/fa-solid-900.woff2" => (Cow::Borrowed(FA_SOLID_WOFF2), "font/woff2"),
+                "vendor/fontawesome/webfonts/fa-regular-400.woff2" => (Cow::Borrowed(FA_REGULAR_WOFF2), "font/woff2"),
+                "vendor/fontawesome/webfonts/fa-brands-400.woff2" => (Cow::Borrowed(FA_BRANDS_WOFF2), "font/woff2"),
                 p if p.ends_with("icon.png") => (Cow::Borrowed(ICON_PNG), "image/png"),
                 p if p.ends_with("icon.ico") => (Cow::Borrowed(ICON_ICO), "image/x-icon"),
                 _ => (Cow::Borrowed("Not Found".as_bytes()), "text/plain"),

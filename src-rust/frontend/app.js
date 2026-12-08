@@ -617,7 +617,7 @@
     btnExportStats.addEventListener('click', async () => {
       const report = {
         app: 'ORBSHACKER',
-        version: 'v3.1.4',
+        version: 'v3.1.5',
         timestamp: new Date().toISOString(),
         active_quests_count: activeQuests.length,
         detectable_games_count: detectableGames.length,
@@ -735,10 +735,10 @@
         }
       } else {
         if (settingsUpdateStatus) {
-          settingsUpdateStatus.textContent = `У вас последняя версия (${info.currentVersion || 'v3.1.4'}) ✓`;
+          settingsUpdateStatus.textContent = `У вас последняя версия (${info.currentVersion || 'v3.1.5'}) ✓`;
         }
         if (isManual) {
-          addLog(`У вас установлена последняя актуальная версия (${info.currentVersion || 'v3.1.4'})!`, 'success');
+          addLog(`У вас установлена последняя актуальная версия (${info.currentVersion || 'v3.1.5'})!`, 'success');
         }
       }
     } catch (err) {
@@ -795,12 +795,12 @@
   function showUpdateModal(info) {
     if (!info || !modalUpdate) return;
     if (updateCurrentVer) updateCurrentVer.textContent = info.currentVersion ? `v${info.currentVersion.replace(/^v/, '')}` : 'v3.0.0';
-    if (updateNewVer) updateNewVer.textContent = info.latestVersion || 'v3.1.4';
+    if (updateNewVer) updateNewVer.textContent = info.latestVersion || 'v3.1.5';
     if (updateReleaseNotes) updateReleaseNotes.textContent = formatReleaseNotesRu(info.releaseNotes, info.latestVersion);
     if (updateProgressBox) updateProgressBox.style.display = 'none';
     if (btnStartDownloadUpdate) {
       btnStartDownloadUpdate.disabled = false;
-      btnStartDownloadUpdate.innerHTML = '<span>⬇ Скачать и обновить</span>';
+      btnStartDownloadUpdate.innerHTML = '<i class="fa-solid fa-download"></i> <span>Скачать и обновить</span>';
     }
     modalUpdate.classList.add('active');
   }
@@ -846,7 +846,7 @@
     isDownloadingUpdate = true;
     if (btnStartDownloadUpdate) {
       btnStartDownloadUpdate.disabled = true;
-      btnStartDownloadUpdate.innerHTML = '<span>⏳ Загрузка...</span>';
+      btnStartDownloadUpdate.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Загрузка...</span>';
     }
     if (btnPostponeUpdate) btnPostponeUpdate.disabled = true;
     if (updateProgressBox) updateProgressBox.style.display = 'flex';
@@ -870,13 +870,13 @@
       if (updateProgressText) updateProgressText.textContent = '✅ Обновление установлено! Перезапуск программы...';
       if (updateProgressFill) updateProgressFill.style.width = '100%';
       if (updateProgressPercent) updateProgressPercent.textContent = '100%';
-      if (btnStartDownloadUpdate) btnStartDownloadUpdate.innerHTML = '<span>✅ Перезапуск...</span>';
+      if (btnStartDownloadUpdate) btnStartDownloadUpdate.innerHTML = '<i class="fa-solid fa-circle-check"></i> <span>Перезапуск...</span>';
       addLog('Обновление успешно загружено и установлено! Перезапуск программы...', 'success');
     } catch (err) {
       isDownloadingUpdate = false;
       if (btnStartDownloadUpdate) {
         btnStartDownloadUpdate.disabled = false;
-        btnStartDownloadUpdate.innerHTML = '<span>🔄 Повторить попытку</span>';
+        btnStartDownloadUpdate.innerHTML = '<i class="fa-solid fa-rotate-right"></i> <span>Повторить попытку</span>';
       }
       if (btnPostponeUpdate) btnPostponeUpdate.disabled = false;
 
@@ -933,16 +933,21 @@
 
       let badgeClass = 'badge';
       let badgeText = q.badge;
+      let badgeIcon = '<i class="fa-solid fa-bolt"></i>';
       if (q.needs_rpc) {
         badgeClass = 'badge rpc';
         badgeText = dict.fc27_badge || q.badge;
+        badgeIcon = '<i class="fa-solid fa-tower-broadcast"></i>';
       } else if (q.steam_app_id) {
         badgeClass = 'badge steam';
         badgeText = dict.steam_badge || q.badge;
+        badgeIcon = '<i class="fa-brands fa-steam"></i>';
       } else {
         badgeText = dict.direct_badge || q.badge;
+        badgeIcon = '<i class="fa-solid fa-microchip"></i>';
       }
 
+      const btnIcon = isFarming ? '<i class="fa-solid fa-spinner fa-spin"></i>' : '<i class="fa-solid fa-play"></i>';
       const btnText = isFarming ? (dict.farming.slice(0, 10) + '...') : dict.single_farm;
       const btnDisabled = isFarming ? 'disabled style="opacity: 0.5; cursor: not-allowed;"' : '';
       const color = q.icon_color || '#3b82f6';
@@ -959,7 +964,7 @@
               <span class="quest-publisher">${q.publisher || ''}</span>
             </div>
           </div>
-          <span class="${badgeClass}">${badgeText}</span>
+          <span class="${badgeClass}">${badgeIcon}${badgeText}</span>
         </div>
         <div class="quest-footer">
           <div class="reward-pill">
@@ -967,7 +972,7 @@
             <span>+${(q.orbs_reward || q.reward_orbs || 700).toLocaleString()} Orbs</span>
           </div>
           <button class="btn-card" data-id="${q.id}" ${btnDisabled}>
-            ${btnText}
+            ${btnIcon}${btnText}
           </button>
         </div>
       `;

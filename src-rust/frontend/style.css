@@ -3327,3 +3327,94 @@ body.mini-mode .mini-widget-view {
   opacity: 0.9;
   line-height: 1.35;
 }
+
+/* ====================================================
+   FONT AWESOME ICON SYSTEM
+   ==================================================== */
+.fa-solid,
+.fa-regular,
+.fa-brands {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  vertical-align: middle;
+}
+
+.fa-tab-icon {
+  font-size: 13px;
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.tab-btn:hover .fa-tab-icon,
+.tab-btn.active .fa-tab-icon {
+  transform: scale(1.12);
+}
+
+.fa-icon-accent { color: var(--accent-primary); filter: drop-shadow(0 0 6px var(--accent-primary-glow)); }
+.fa-icon-orange { color: var(--accent-orange, #fb923c); filter: drop-shadow(0 0 6px rgba(251, 146, 60, 0.45)); }
+.fa-icon-gold { color: #facc15; filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.45)); }
+.fa-icon-purple { color: var(--accent-purple, #a855f7); filter: drop-shadow(0 0 6px rgba(168, 85, 247, 0.45)); }
+.fa-icon-cyan { color: var(--accent-blue, #38bdf8); filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.45)); }
+.fa-icon-green { color: var(--accent-green, #10b981); filter: drop-shadow(0 0 6px var(--accent-green-glow)); }
+.fa-icon-red { color: var(--accent-red, #ef4444); filter: drop-shadow(0 0 6px rgba(239, 68, 68, 0.45)); }
+
+.discord-badge .discord-svg-icon {
+  font-size: 13px;
+  color: #5865f2;
+}
+
+.rpc-status-pill .rpc-antenna-icon {
+  font-size: 11.5px;
+}
+
+.dropdown-btn .dropdown-chevron {
+  font-size: 9px;
+  opacity: 0.7;
+  margin-left: 2px;
+}
+
+.win-btn i {
+  font-size: 12px;
+}
+
+[data-theme="macos"] .win-btn i {
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+[data-theme="macos"] .titlebar-controls:hover .win-btn i {
+  opacity: 0.85;
+}
+
+.badge-header-icon {
+  font-size: 18px;
+}
+
+.category-chip .cat-emoji {
+  font-size: 12.5px;
+}
+
+.telemetry-action-btn i {
+  font-size: 11px;
+  margin-right: 4px;
+  opacity: 0.85;
+}
+
+.preset-chip i {
+  font-size: 11px;
+  margin-right: 4px;
+}
+
+.btn i {
+  font-size: 12.5px;
+}
+
+.quest-card .badge i {
+  font-size: 10px;
+  margin-right: 4px;
+}
+
+.quest-card .btn-card i {
+  font-size: 10.5px;
+  margin-right: 4px;
+}
