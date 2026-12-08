@@ -199,6 +199,27 @@ impl FarmSession {
             if quest.id == "honkai_star_rail" {
                 let _ = faker.launch_stub("Games/StarRail.exe", &quest.game_title, dur_secs, quest.steam_app_id);
             }
+
+            // For Fortnite, launch EAC/EOS variant as well
+            if quest.id == "fortnite" {
+                let _ = faker.launch_stub("FortniteClient-Win64-Shipping_EAC_EOS.exe", &quest.game_title, dur_secs, quest.steam_app_id);
+            }
+
+            // For Zenless Zone Zero, launch both direct exe and subdirectory path
+            if quest.id == "zenless_zone_zero" {
+                let _ = faker.launch_stub("ZenlessZoneZero.exe", &quest.game_title, dur_secs, quest.steam_app_id);
+            }
+
+            // For Where Winds Meet, launch all recognized executable variants
+            if quest.id == "where_winds_meet" {
+                let _ = faker.launch_stub("where winds meet.exe", &quest.game_title, dur_secs, quest.steam_app_id);
+                let _ = faker.launch_stub("wherewindsmeet.exe", &quest.game_title, dur_secs, quest.steam_app_id);
+            }
+
+            // For Roblox quests (TTK Testing [INFECTED]), launch Roblox.exe variant
+            if quest.id == "ttk_infected" {
+                let _ = faker.launch_stub("Roblox.exe", &quest.game_title, dur_secs, quest.steam_app_id);
+            }
         }
 
         *self.active_quests.lock().unwrap() = target_quests.clone();

@@ -52,17 +52,17 @@ pub fn get_active_quests() -> &'static [QuestInfo] {
         },
         QuestInfo {
             id: "where_winds_meet".to_string(),
-            title: "Where Winds Meet (Version 2.3)".to_string(),
+            title: "Where Winds Meet (Anniversary)".to_string(),
             game_title: "Where Winds Meet".to_string(),
             publisher: "NetEase".to_string(),
-            application_id: "1287955513811800174".to_string(),
-            exe_name: "wherewindsmeet.exe".to_string(),
+            application_id: "1437509662303059998".to_string(),
+            exe_name: "wwm.exe".to_string(),
             steam_app_id: Some(2324650),
             orbs_reward: 700,
             required_minutes: 15,
             icon_color: "#eab308".to_string(),
-            badge: "Steam Verified".to_string(),
-            needs_rpc: false,
+            badge: "Steam & Local RPC".to_string(),
+            needs_rpc: true,
         },
         QuestInfo {
             id: "once_human".to_string(),
@@ -176,6 +176,62 @@ pub fn get_active_quests() -> &'static [QuestInfo] {
             badge: "Direct Process".to_string(),
             needs_rpc: true,
         },
+        QuestInfo {
+            id: "fortnite".to_string(),
+            title: "Fortnite Infinite".to_string(),
+            game_title: "Fortnite".to_string(),
+            publisher: "Epic Games".to_string(),
+            application_id: "1402418703554842694".to_string(),
+            exe_name: "FortniteClient-Win64-Shipping.exe".to_string(),
+            steam_app_id: None,
+            orbs_reward: 700,
+            required_minutes: 15,
+            icon_color: "#38bdf8".to_string(),
+            badge: "Direct Process & RPC".to_string(),
+            needs_rpc: true,
+        },
+        QuestInfo {
+            id: "zenless_zone_zero".to_string(),
+            title: "Zenless Zone Zero Ver.3.4".to_string(),
+            game_title: "Zenless Zone Zero".to_string(),
+            publisher: "HoYoverse".to_string(),
+            application_id: "1257819671114289184".to_string(),
+            exe_name: "ZenlessZoneZero Game/ZenlessZoneZero.exe".to_string(),
+            steam_app_id: None,
+            orbs_reward: 700,
+            required_minutes: 15,
+            icon_color: "#facc15".to_string(),
+            badge: "Direct Process & RPC".to_string(),
+            needs_rpc: true,
+        },
+        QuestInfo {
+            id: "ttk_infected".to_string(),
+            title: "TTK Testing [INFECTED]".to_string(),
+            game_title: "ROBLOX".to_string(),
+            publisher: "ROBLOX".to_string(),
+            application_id: "363445589247131668".to_string(),
+            exe_name: "RobloxPlayerBeta.exe".to_string(),
+            steam_app_id: None,
+            orbs_reward: 700,
+            required_minutes: 15,
+            icon_color: "#ef4444".to_string(),
+            badge: "Direct Process & RPC".to_string(),
+            needs_rpc: true,
+        },
+        QuestInfo {
+            id: "petit_planet".to_string(),
+            title: "Petit Planet Official Launch".to_string(),
+            game_title: "Petit Planet".to_string(),
+            publisher: "HoYoverse".to_string(),
+            application_id: "1555078804370890823".to_string(),
+            exe_name: "PetitPlanet.exe".to_string(),
+            steam_app_id: None,
+            orbs_reward: 700,
+            required_minutes: 15,
+            icon_color: "#34d399".to_string(),
+            badge: "Direct Process & RPC".to_string(),
+            needs_rpc: true,
+        },
     ]
     })
 }
@@ -184,6 +240,25 @@ pub fn get_active_quests() -> &'static [QuestInfo] {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn test_december_quests_configured() {
+        let quests = get_active_quests();
+        let fn_q = quests.iter().find(|q| q.id == "fortnite").expect("fortnite quest missing");
+        assert_eq!(fn_q.application_id, "1402418703554842694");
+        assert_eq!(fn_q.orbs_reward, 700);
+
+        let zzz = quests.iter().find(|q| q.id == "zenless_zone_zero").expect("zzz quest missing");
+        assert_eq!(zzz.application_id, "1257819671114289184");
+        assert_eq!(zzz.exe_name, "ZenlessZoneZero Game/ZenlessZoneZero.exe");
+
+        let ttk = quests.iter().find(|q| q.id == "ttk_infected").expect("ttk_infected quest missing");
+        assert_eq!(ttk.application_id, "363445589247131668");
+
+        let pp = quests.iter().find(|q| q.id == "petit_planet").expect("petit_planet quest missing");
+        assert_eq!(pp.application_id, "1555078804370890823");
+        assert_eq!(pp.exe_name, "PetitPlanet.exe");
+    }
 
     #[test]
     fn test_wow_forever_quest_configured() {
