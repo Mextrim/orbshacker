@@ -617,7 +617,7 @@
     btnExportStats.addEventListener('click', async () => {
       const report = {
         app: 'ORBSHACKER',
-        version: 'v3.1.5',
+        version: 'v3.1.6',
         timestamp: new Date().toISOString(),
         active_quests_count: activeQuests.length,
         detectable_games_count: detectableGames.length,
@@ -735,10 +735,10 @@
         }
       } else {
         if (settingsUpdateStatus) {
-          settingsUpdateStatus.textContent = `У вас последняя версия (${info.currentVersion || 'v3.1.5'}) ✓`;
+          settingsUpdateStatus.textContent = `У вас последняя версия (${info.currentVersion || 'v3.1.6'}) ✓`;
         }
         if (isManual) {
-          addLog(`У вас установлена последняя актуальная версия (${info.currentVersion || 'v3.1.5'})!`, 'success');
+          addLog(`У вас установлена последняя актуальная версия (${info.currentVersion || 'v3.1.6'})!`, 'success');
         }
       }
     } catch (err) {
@@ -763,9 +763,13 @@
 
     const hasCyrillic = /[а-яА-ЯёЁ]{4,}/.test(rawNotes);
     if (hasCyrillic) {
-      // Clean up markdown headers if any and present clean text
+      // Clean up markdown syntax and present clean readable text
       return rawNotes
         .replace(/^#{1,6}\s*(.*)$/gm, '$1')
+        .replace(/^\s*---+\s*$/gm, '')
+        .replace(/\*\*(.*?)\*\*/g, '$1')
+        .replace(/`([^`]+)`/g, '$1')
+        .replace(/^\s*-\s+/gm, '• ')
         .replace(/\n{3,}/g, '\n\n')
         .trim();
     }
@@ -795,7 +799,7 @@
   function showUpdateModal(info) {
     if (!info || !modalUpdate) return;
     if (updateCurrentVer) updateCurrentVer.textContent = info.currentVersion ? `v${info.currentVersion.replace(/^v/, '')}` : 'v3.0.0';
-    if (updateNewVer) updateNewVer.textContent = info.latestVersion || 'v3.1.5';
+    if (updateNewVer) updateNewVer.textContent = info.latestVersion || 'v3.1.6';
     if (updateReleaseNotes) updateReleaseNotes.textContent = formatReleaseNotesRu(info.releaseNotes, info.latestVersion);
     if (updateProgressBox) updateProgressBox.style.display = 'none';
     if (btnStartDownloadUpdate) {

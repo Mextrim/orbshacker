@@ -221,13 +221,15 @@ fn release_single_instance_lock() {
 
 fn cleanup_old_update_binary() {
     if let Ok(exe_path) = std::env::current_exe() {
-        let old_path = exe_path.with_extension("exe.old");
-        if old_path.exists() {
-            let _ = std::fs::remove_file(&old_path);
-        }
-        let new_path = exe_path.with_extension("exe.new");
-        if new_path.exists() {
-            let _ = std::fs::remove_file(&new_path);
+        if let Some(dir) = exe_path.parent() {
+            if let Ok(entries) = std::fs::read_dir(dir) {
+                for entry in entries.flatten() {
+                    let name = entry.file_name().to_string_lossy().to_lowercase();
+                    if name.starts_with("orbshacker.exe.old") || name.starts_with("orbshacker.exe.new") {
+                        let _ = std::fs::remove_file(entry.path());
+                    }
+                }
+            }
         }
     }
 }
@@ -409,11 +411,19 @@ fn check_github_updates(current_ver: &str) -> serde_json::Value {
     })
 }
 
+enum UpdateSwapResult {
+    SwappedInPlace(std::path::PathBuf),
+    DeferredSwap {
+        current_exe: std::path::PathBuf,
+        new_exe: std::path::PathBuf,
+    },
+}
+
 fn download_and_install_update(
     download_url: &str,
     asset_name: &str,
     proxy: &tao::event_loop::EventLoopProxy<AppEvent>,
-) -> Result<std::path::PathBuf, String> {
+) -> Result<UpdateSwapResult, String> {
     if !is_allowed_update_url(download_url) {
         return Err("Untrusted download URL blocked by security policy".to_string());
     }
@@ -499,33 +509,71 @@ fn download_and_install_update(
     let current_exe = std::env::current_exe()
         .map_err(|e| format!("Cannot resolve current executable path: {}", e))?;
 
-    let new_exe = current_exe.with_extension("exe.new");
-    let old_exe = current_exe.with_extension("exe.old");
+    let pid = std::process::id();
+    let new_exe = current_exe.with_extension(format!("exe.new.{}", pid));
+    let old_exe = current_exe.with_extension(format!("exe.old.{}", pid));
 
     // Write new binary next to the current executable
     std::fs::write(&new_exe, &exe_bytes)
         .map_err(|e| format!("Failed to write update file (check folder permissions): {}", e))?;
 
-    // Remove previous backup if present
-    if old_exe.exists() {
-        let _ = std::fs::remove_file(&old_exe);
-    }
-
-    // Atomically swap running executable on Windows (renaming a running .exe is permitted)
-    std::fs::rename(&current_exe, &old_exe)
-        .map_err(|e| {
-            let _ = std::fs::remove_file(&new_exe);
-            format!("File is locked (EBUSY): {}", e)
-        })?;
-
-    if let Err(e) = std::fs::rename(&new_exe, &current_exe) {
+    // Try atomic in-place swap first (works on Windows when no external process locks the .exe)
+    if std::fs::rename(&current_exe, &old_exe).is_ok() {
+        if std::fs::rename(&new_exe, &current_exe).is_ok() {
+            return Ok(UpdateSwapResult::SwappedInPlace(current_exe));
+        }
         // Rollback if moving the new executable into place failed
         let _ = std::fs::rename(&old_exe, &current_exe);
-        let _ = std::fs::remove_file(&new_exe);
-        return Err(format!("Failed to finalize update swap: {}", e));
     }
 
-    Ok(current_exe)
+    // Fallback: file is currently locked by Windows/antivirus/child handles — swap right after exit
+    Ok(UpdateSwapResult::DeferredSwap { current_exe, new_exe })
+}
+
+#[cfg(windows)]
+fn spawn_deferred_updater_script(current_exe: &std::path::Path, new_exe: &std::path::Path) -> Result<(), String> {
+    use std::os::windows::process::CommandExt;
+    const CREATE_NO_WINDOW: u32 = 0x08000000;
+
+    let pid = std::process::id();
+    let script_path = std::env::temp_dir().join(format!("orbshacker_updater_{}.bat", pid));
+    let cur_str = current_exe.to_string_lossy();
+    let new_str = new_exe.to_string_lossy();
+
+    let bat_content = format!(
+        "@echo off\r\n\
+         setlocal\r\n\
+         set \"TARGET={cur}\"\r\n\
+         set \"SOURCE={src}\"\r\n\
+         for /L %%i in (1,1,20) do (\r\n\
+           tasklist /FI \"PID eq {pid}\" 2>NUL | find /I \"{pid}\" >NUL\r\n\
+           if errorlevel 1 goto :swap\r\n\
+           ping -n 2 127.0.0.1 >NUL\r\n\
+         )\r\n\
+         :swap\r\n\
+         for /L %%i in (1,1,15) do (\r\n\
+           move /Y \"%SOURCE%\" \"%TARGET%\" >NUL 2>&1\r\n\
+           if not errorlevel 1 goto :launch\r\n\
+           ping -n 2 127.0.0.1 >NUL\r\n\
+         )\r\n\
+         :launch\r\n\
+         start \"\" \"%TARGET%\"\r\n\
+         del \"%~f0\" >NUL 2>&1\r\n",
+        cur = cur_str,
+        src = new_str,
+        pid = pid
+    );
+
+    std::fs::write(&script_path, bat_content)
+        .map_err(|e| format!("Failed to write updater helper script: {}", e))?;
+
+    std::process::Command::new("cmd.exe")
+        .args(["/C", &script_path.to_string_lossy()])
+        .creation_flags(CREATE_NO_WINDOW)
+        .spawn()
+        .map_err(|e| format!("Failed to launch updater helper: {}", e))?;
+
+    Ok(())
 }
 
 pub fn run_gui_app() {
@@ -684,19 +732,19 @@ pub fn run_gui_app() {
                     let session_clone = session_for_ipc.clone();
 
                     thread::spawn(move || {
+                        // Stop active stub processes first so hard-linked .exe handles are released
+                        if let Ok(mut s) = session_clone.lock() {
+                            s.stop_farm();
+                            s.stop_badge_farm();
+                        }
+
                         match download_and_install_update(&download_url, &asset_name, &proxy_clone) {
-                            Ok(new_exe_path) => {
+                            Ok(UpdateSwapResult::SwappedInPlace(new_exe_path)) => {
                                 let script = format!("window.__orbshacker_dispatch_response({}, true, null);", id);
                                 let _ = proxy_clone.send_event(AppEvent::EvalScript(script));
 
                                 // Brief pause so the UI shows "Update installed! Restarting..."
-                                thread::sleep(std::time::Duration::from_millis(700));
-
-                                // Stop any active farm sessions cleanly before restarting
-                                if let Ok(mut s) = session_clone.lock() {
-                                    s.stop_farm();
-                                    s.stop_badge_farm();
-                                }
+                                thread::sleep(std::time::Duration::from_millis(600));
 
                                 // Release single-instance lock so the updated binary can start immediately
                                 #[cfg(windows)]
@@ -704,6 +752,27 @@ pub fn run_gui_app() {
 
                                 // Launch the newly installed executable and exit current process
                                 let _ = std::process::Command::new(&new_exe_path).spawn();
+                                std::process::exit(0);
+                            }
+                            Ok(UpdateSwapResult::DeferredSwap { current_exe, new_exe }) => {
+                                #[cfg(windows)]
+                                {
+                                    if let Err(err) = spawn_deferred_updater_script(&current_exe, &new_exe) {
+                                        let err_json = serde_json::to_string(&err).unwrap_or_else(|_| "\"Update helper failed\"".to_string());
+                                        let script = format!("window.__orbshacker_dispatch_response({}, null, {});", id, err_json);
+                                        let _ = proxy_clone.send_event(AppEvent::EvalScript(script));
+                                        return;
+                                    }
+                                }
+
+                                let script = format!("window.__orbshacker_dispatch_response({}, true, null);", id);
+                                let _ = proxy_clone.send_event(AppEvent::EvalScript(script));
+
+                                thread::sleep(std::time::Duration::from_millis(600));
+
+                                #[cfg(windows)]
+                                release_single_instance_lock();
+
                                 std::process::exit(0);
                             }
                             Err(err) => {
