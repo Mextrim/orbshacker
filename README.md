@@ -4,23 +4,23 @@
 
 <br/>
 
-[![Release](https://img.shields.io/badge/Release-v3.1.8-00f2fe?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Mextrim/orbshacker/releases/latest)
+[![Release](https://img.shields.io/badge/Release-v3.1.9-00f2fe?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Mextrim/orbshacker/releases/latest)
 [![Website](https://img.shields.io/badge/Official_Site-GitHub_Pages-70e000?style=for-the-badge&logo=googlechrome&logoColor=white)](https://mextrim.github.io/orbshacker/)
 [![Platform](https://img.shields.io/badge/Platform-Windows_10_%2F_11_x64-0078d4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/Mextrim/orbshacker/releases/latest)
-[![Rust Architecture](https://img.shields.io/badge/100%25_Pure_Rust-1.9_MB-DEA584?style=for-the-badge&logo=rust&logoColor=white)](https://www.rust-lang.org/)
+[![Rust Architecture](https://img.shields.io/badge/100%25_Pure_Rust-4.1_MB-DEA584?style=for-the-badge&logo=rust&logoColor=white)](https://www.rust-lang.org/)
 [![RAM Usage](https://img.shields.io/badge/RAM-~35_MB-00f5d4?style=for-the-badge&logo=speedtest&logoColor=white)](https://github.com/Mextrim/orbshacker/releases/latest)
 [![Zero Electron](https://img.shields.io/badge/Electron-REMOVED-ff0055?style=for-the-badge&logo=electron&logoColor=white)](https://github.com/Mextrim/orbshacker)
 [![License](https://img.shields.io/badge/License-GPL_v3-ef4444?style=for-the-badge&logo=opensourceinitiative&logoColor=white)](./LICENSE)
 
 <br/>
 
-### 🌐 **[Официальный сайт проекта (GitHub Pages)](https://mextrim.github.io/orbshacker/)** • **[Скачать релиз](https://github.com/Mextrim/orbshacker/releases/latest)** • **[Список тем](#-20-уникальных-тем-оформления)** • **[Каталог 353 игр](#-каталог-из-353-игр-для-значков)**
+### 🌐 **[Официальный сайт проекта (GitHub Pages)](https://mextrim.github.io/orbshacker/)** • **[Скачать релиз](https://github.com/Mextrim/orbshacker/releases/latest)** • **[Список тем](#-20-уникальных-тем-оформления)** • **[Каталог 359 игр](#-каталог-из-359-игр-для-значков)**
 
 <br/>
 
 | ⚡ Автономная версия (1 файл) | 📦 Полный ZIP-архив |
 | :---: | :---: |
-| **[orbshacker.exe](https://github.com/Mextrim/orbshacker/releases/latest)**<br/>*(**~1.9 МБ**, 100% чистый Rust, запуск в 1 клик без установки)* | **[orbshacker-v3.1.8-win-x64.zip](https://github.com/Mextrim/orbshacker/releases/latest)**<br/>*(**~1.0 МБ**, портативный архив с программой и документацией)* |
+| **[orbshacker.exe](https://github.com/Mextrim/orbshacker/releases/latest)**<br/>*(**~4.1 МБ**, 100% чистый Rust, запуск в 1 клик без установки)* | **[orbshacker-v3.1.9-win-x64.zip](https://github.com/Mextrim/orbshacker/releases/latest)**<br/>*(**~1.9 МБ**, портативный архив с программой и документацией)* |
 
 <br/>
 
@@ -28,7 +28,7 @@
 
 <br/><br/>
 
-**⚡ ORBSHACKER v3.1.8** — ультрабыстрый автономный комплекс для Windows (10/11 x64), полностью переписанный на **100% чистый нативный Rust**. Предназначен для автоматического выполнения заданий **Discord Quests (Orbs)**, прокачки значков профиля Discord (**359 игр** и **5 000+ часов онлайна**), живой трансляции статуса через **Discord Rich Presence (RPC)**, 100% фонового запуска игр без засорения панели задач и безопасного авто-выключения ПК.
+**⚡ ORBSHACKER v3.1.9** — ультрабыстрый автономный комплекс для Windows (10/11 x64), полностью переписанный на **100% чистый нативный Rust**. Предназначен для автоматического выполнения заданий **Discord Quests (Orbs)**, прокачки значков профиля Discord (**359 игр** и **5 000+ часов онлайна**), живой трансляции статуса через **Discord Rich Presence (RPC)**, 100% фонового запуска игр без засорения панели задач и безопасного авто-выключения ПК.
 
 ---
 
@@ -38,20 +38,20 @@
 
 ## ⚡ Революция производительности: 100% чистый Rust
 
-В версии **v3.1.8** программа полностью избавилась от Electron, Node.js runtime, Chromium и сопутствующих фоновых процессов. Приложение теперь представляет собой **единый ультралёгкий исполняемый файл**:
+В версии **v3.1.9** программа полностью избавилась от Electron, Node.js runtime, Chromium и сопутствующих фоновых процессов. Приложение теперь представляет собой **единый ультралёгкий исполняемый файл**:
 
 ```
                        Сравнение архитектур:
   ┌──────────────────────────────────────────────────────────────┐
   │ СТАРЫЙ ELECTRON (v2.x) : ~115 МБ, 6 процессов, 280 МБ RAM     │
-  │ ЧИСТЫЙ RUST (v3.1.8)   :  1.9 МБ, 1 процесс,   35 МБ RAM 🚀  │
+  │ ЧИСТЫЙ RUST (v3.1.9)   :  4.1 МБ, 1 процесс,   35 МБ RAM 🚀  │
   └──────────────────────────────────────────────────────────────┘
 ```
 
-| Характеристика | Electron (v2.x) | Чистый Rust (v3.1.8) | Выигрыш |
+| Характеристика | Electron (v2.x) | Чистый Rust (v3.1.9) | Выигрыш |
 | :--- | :---: | :---: | :---: |
-| 📉 **Размер исполняемого файла** | ~110–120 МБ | **1.90 МБ** | **В 60 раз меньше!** |
-| 🗜️ **Размер ZIP-дистрибутива** | ~95 МБ | **1.00 МБ** | **В 95 раз компактнее** |
+| 📉 **Размер исполняемого файла** | ~110–120 МБ | **4.1 МБ** | **Примерно в 28 раз меньше** |
+| 🗜️ **Размер ZIP-дистрибутива** | ~95 МБ | **~1.9 МБ** | **Примерно в 50 раз компактнее** |
 | 🚀 **Потребление оперативной памяти** | 250–350 МБ | **~30–35 МБ** | **Экономия RAM в 8 раз** |
 | 🧵 **Количество процессов в Windows** | 5–6 процессов | **Ровно 1 нативный процесс** | **Чистый Диспетчер задач** |
 | ⚡ **Холодный запуск** | 3.5–4.5 сек | **< 0.15 сек** | **Мгновенный отклик** |
@@ -73,7 +73,7 @@
 ### 2. 🔮 Автоматический Discord Rich Presence (RPC)
 Программа напрямую транслирует в ваш профиль Discord текущее действие через официальный Application ID `1567134974031962272`:
 * 🎯 **Квесты Orbs**: статус выполнения заданий с живым отсчётом времени.
-* 🏆 **Значки профиля**: текущая игра, прогресс в каталоге (например, `Counter-Strike 2 (+4): 5/353`).
+* 🏆 **Значки профиля**: текущая игра, прогресс в каталоге (например, `Counter-Strike 2 (+4): 5/359`).
 * ⏱️ **Фарм часов AFK**: название игры и прошедшее время с кнопкой остановки.
 * 🎮 **Своя игра**: кастомный запуск любой игры (включая **GTA 6**) без скачивания файлов.
 * 🎭 **Забавные мемные статусы**: «Фармит значки как боженька», «Наматывает часы в CS2», «Ловит фуррей в VR», «Сидит в DOS и ждёт GTA 6» и многие другие.
@@ -81,7 +81,7 @@
 
 ---
 
-### 3. 🏆 Каталог из 353 игр для значков
+### 3. 🏆 Каталог из 359 игр для значков
 
 <img src="./assets/preview_badges.png" alt="ORBSHACKER Badges Grid" width="94%" style="border-radius: 12px; box-shadow: 0 16px 48px rgba(0,0,0,0.6);"/>
 
@@ -93,7 +93,7 @@
   * 🚀 **7 минут** — гарантированный зачёт.
   * 🛡️ **10 минут** — режим с повышенным запасом стабильности.
 * **Интерактивные фильтры по категориям**:
-  * `🎮 Все (353)` — полный каталог поддерживаемых Discord игр.
+  * `🎮 Все (359)` — полный каталог поддерживаемых Discord игр.
   * `🔥 Топ 2026` — **Grand Theft Auto VI**, S.T.A.L.K.E.R. 2, Black Myth: Wukong, Monster Hunter Wilds, Deadlock, Space Marine 2, Helldivers 2.
   * `🔫 Шутеры` — CS2, Apex Legends, PUBG, Escape from Tarkov, Rainbow Six Siege, Team Fortress 2.
   * `⚔️ RPG / Экшен` — Cyberpunk 2077, The Witcher 3, Elden Ring, Baldur's Gate 3, Starfield.
@@ -157,7 +157,7 @@
 
 ## 🛠️ Быстрый старт (Windows x64)
 
-1. Скачайте **[orbshacker.exe](https://github.com/Mextrim/orbshacker/releases/latest)** (~1.9 МБ).
+1. Скачайте **[orbshacker.exe](https://github.com/Mextrim/orbshacker/releases/latest)** (~4.1 МБ).
 2. Запустите двойным кликом — установка не требуется!
 3. Выберите нужные задания или игры и нажмите «Начать фарм».
 
@@ -174,7 +174,7 @@ Orbshacker можно запускать как с графическим инт
 | `orbshacker.exe` | Запуск полнофункционального нативного GUI приложения (по умолчанию). |
 | `orbshacker.exe --farm-all` | Запуск 15-минутного безголового фарма квестов прямо в терминале. |
 | `orbshacker.exe --cli-rpc` | Запуск внутреннего сервера JSON-RPC (stdin/stdout). |
-| `orbshacker.exe --version` | Вывод текущей версии программы (`3.1.8`). |
+| `orbshacker.exe --version` | Вывод текущей версии программы (`3.1.9`). |
 | `orbshacker.exe --help` | Справка по доступным параметрам командной строки. |
 
 ---
