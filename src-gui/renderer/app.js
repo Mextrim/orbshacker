@@ -759,13 +759,13 @@
   function formatReleaseNotesRu(rawNotes, newVer) {
     if (!rawNotes || typeof rawNotes !== 'string') {
       return `✨ Что нового в обновлении ${newVer || ''}:
-• 🔮 Автоматический Discord Rich Presence: программа напрямую транслирует в ваш профиль Discord текущее действие (квесты Orbs, 356 игр для значков, фарм часов AFK, свою игру) с живым отсчётом времени через Application ID 1567134974031962272.
+• 🔮 Автоматический Discord Rich Presence: программа напрямую транслирует в ваш профиль Discord текущее действие (квесты Orbs, 359 игр для значков, фарм часов AFK, свою игру) с живым отсчётом времени через Application ID 1567134974031962272.
 • ⚡ Кнопка-индикатор RPC в шапке: мгновенное отображение статуса вещания и возможность в один клик включить или выключить трансляцию.
 • 🔒 Single-Instance Lock: надёжная защита от запуска дублирующих процессов программы.
 • 🔄 Умный установщик обновлений: фоновая замена файлов без ошибок блокировки на Windows.
 • 📌 Плавающий мини-виджет (Always-on-Top): карточка поверх всех окон с живым таймером.
 • 🌙 Безопасный таймер авто-выключения ПК: отключение ПК по завершении фарма.
-• 🏷️ Интерактивные фильтры по 7 категориям: быстрый выбор среди 356 игр.`;
+• 🏷️ Интерактивные фильтры по 7 категориям: быстрый выбор среди 359 игр.`;
     }
 
     const hasCyrillic = /[а-яА-ЯёЁ]{4,}/.test(rawNotes);
@@ -790,11 +790,11 @@
       .replace(/Single-Instance Lock/gi, 'Защита от повторного запуска (Single-Instance)')
       .replace(/Floating Mini-Widget Mode/gi, 'Плавающий мини-виджет (Always-on-Top)')
       .replace(/Safe Auto-Shutdown Timer/gi, 'Безопасный таймер авто-выключения ПК')
-      .replace(/150\+\s*Games Instant Category Filter/gi, 'Интерактивные фильтры по категориям для 356 игр')
+      .replace(/150\+\s*Games Instant Category Filter/gi, 'Интерактивные фильтры по категориям для 359 игр')
       .replace(/Zero-Footprint Web Audio Sound Engine/gi, 'Звуковой движок Web Audio (4 звуковых профиля)')
       .replace(/Autostart with OS \(Silent in Tray\)/gi, 'Тихий автозапуск с системой в трей')
       .replace(/Telemetry Copy & Export/gi, 'Копирование и экспорт логов')
-      .replace(/Discord Profile Badges Booster/gi, 'Бустер значков профиля Discord (356 игр)')
+      .replace(/Discord Profile Badges Booster/gi, 'Бустер значков профиля Discord (359 игр)')
       .replace(/Zero-Download Game Spoofer/gi, 'Фарм игр без реального скачивания файлов')
       .replace(/Theme Engine & Glassmorphism UI/gi, '20 дизайнерских тем (Win 98, XP, macOS Big Sur, MS-DOS, Discord)')
       .replace(/Cross-Platform Auto-Updates/gi, 'Плавное авто-обновление без ошибок')
@@ -963,6 +963,8 @@
       const btnDisabled = isFarming ? 'disabled style="opacity: 0.5; cursor: not-allowed;"' : '';
       const color = q.icon_color || '#3b82f6';
       const initial = (q.game_title || q.title || 'Q').charAt(0).toUpperCase();
+      const rewardLabel = q.reward_label || `+${(q.orbs_reward || q.reward_orbs || 700).toLocaleString()} Orbs`;
+      const rewardIcon = q.reward_label ? '<i class="fa-solid fa-gift"></i>' : '<span class="reward-orb"></span>';
 
       card.innerHTML = `
         <div class="quest-header">
@@ -979,8 +981,8 @@
         </div>
         <div class="quest-footer">
           <div class="reward-pill">
-            <span class="reward-orb"></span>
-            <span>+${(q.orbs_reward || q.reward_orbs || 700).toLocaleString()} Orbs</span>
+            ${rewardIcon}
+            <span>${rewardLabel}</span>
           </div>
           <button class="btn-card" data-id="${q.id}" ${btnDisabled}>
             ${btnIcon}${btnText}
@@ -1249,7 +1251,7 @@
     addLog(`Выбрана игра '${game.name}' для фарма часов.`, 'info');
   }
 
-  // Single delegated click listener for all 356 game chips (zero per-card closure overhead)
+  // Single delegated click listener for all 359 game chips (zero per-card closure overhead)
   if (detectableGamesGrid) {
     detectableGamesGrid.addEventListener('click', (e) => {
       const chip = e.target.closest('.game-item-chip');
@@ -1443,7 +1445,7 @@
     }
   }
 
-  btnFarmAll100.addEventListener('click', () => startBadgeCount(detectableGames.length || 356, 0));
+  btnFarmAll100.addEventListener('click', () => startBadgeCount(detectableGames.length || 359, 0));
   btnFarmNext10.addEventListener('click', () => startBadgeCount(10, 0));
   btnFarmNext2.addEventListener('click', () => startBadgeCount(5, 0));
 

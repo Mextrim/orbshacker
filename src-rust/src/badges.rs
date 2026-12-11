@@ -55,7 +55,7 @@ pub fn get_hours_badge_tiers() -> &'static [BadgeTier] {
     })
 }
 
-/// Catalog of 353 detectable games verified in Discord's RunningGameStore
+/// Catalog of detectable games verified in Discord's RunningGameStore
 pub fn get_detectable_games_catalog() -> &'static [DetectableGame] {
     CATALOG.get_or_init(|| {
     vec![
@@ -67,6 +67,10 @@ pub fn get_detectable_games_catalog() -> &'static [DetectableGame] {
         DetectableGame { id: "silenthill2".into(), name: "SILENT HILL 2".into(), exe_name: "SHProto-Win64-Shipping.exe".into(), steam_app_id: Some(2124490), category: "Horror".into() },
         DetectableGame { id: "deadlock".into(), name: "Deadlock".into(), exe_name: "project8.exe".into(), steam_app_id: Some(1422450), category: "MOBA Shooter".into() },
         DetectableGame { id: "marvel_rivals".into(), name: "Marvel Rivals".into(), exe_name: "MarvelRivals.exe".into(), steam_app_id: Some(2767030), category: "Hero Shooter".into() },
+        DetectableGame { id: "marathon".into(), name: "Marathon".into(), exe_name: "Marathon.exe".into(), steam_app_id: Some(3065800), category: "Extraction Shooter".into() },
+        DetectableGame { id: "stalzone".into(), name: "STALZONE".into(), exe_name: "bin_global/win64/java/bin/ExensLauncher.exe".into(), steam_app_id: Some(1818450), category: "Extraction Shooter".into() },
+        DetectableGame { id: "old_school_runescape".into(), name: "Old School RuneScape".into(), exe_name: "bin/win64/osclient.exe".into(), steam_app_id: Some(1343370), category: "MMORPG".into() },
+        DetectableGame { id: "resident_evil_requiem".into(), name: "Resident Evil Requiem".into(), exe_name: "re9.exe".into(), steam_app_id: Some(3764200), category: "Survival Horror".into() },
         DetectableGame { id: "poe2".into(), name: "Path of Exile 2".into(), exe_name: "PathOfExile2.exe".into(), steam_app_id: Some(2694490), category: "ARPG".into() },
         DetectableGame { id: "manorlords".into(), name: "Manor Lords".into(), exe_name: "ManorLords-Win64-Shipping.exe".into(), steam_app_id: Some(1363080), category: "Strategy".into() },
         DetectableGame { id: "frostpunk2".into(), name: "Frostpunk 2".into(), exe_name: "Frostpunk2.exe".into(), steam_app_id: Some(1601580), category: "Survival Strategy".into() },

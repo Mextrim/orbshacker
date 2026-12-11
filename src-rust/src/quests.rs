@@ -15,6 +15,8 @@ pub struct QuestInfo {
     pub icon_color: String,
     pub badge: String,
     pub needs_rpc: bool,
+    #[serde(default)]
+    pub reward_label: Option<String>,
 }
 
 static ACTIVE_QUESTS: OnceLock<Vec<QuestInfo>> = OnceLock::new();
@@ -35,6 +37,7 @@ pub fn get_active_quests() -> &'static [QuestInfo] {
             icon_color: "#22c55e".to_string(),
             badge: "Steam & Local RPC".to_string(),
             needs_rpc: true,
+            reward_label: None,
         },
         QuestInfo {
             id: "cod_mw4".to_string(),
@@ -49,6 +52,7 @@ pub fn get_active_quests() -> &'static [QuestInfo] {
             icon_color: "#3b82f6".to_string(),
             badge: "Steam Verified".to_string(),
             needs_rpc: false,
+            reward_label: None,
         },
         QuestInfo {
             id: "where_winds_meet".to_string(),
@@ -63,6 +67,7 @@ pub fn get_active_quests() -> &'static [QuestInfo] {
             icon_color: "#eab308".to_string(),
             badge: "Steam & Local RPC".to_string(),
             needs_rpc: true,
+            reward_label: None,
         },
         QuestInfo {
             id: "once_human".to_string(),
@@ -77,6 +82,7 @@ pub fn get_active_quests() -> &'static [QuestInfo] {
             icon_color: "#a855f7".to_string(),
             badge: "Steam Verified".to_string(),
             needs_rpc: false,
+            reward_label: None,
         },
         QuestInfo {
             id: "nights_in_forest".to_string(),
@@ -91,6 +97,7 @@ pub fn get_active_quests() -> &'static [QuestInfo] {
             icon_color: "#ec4899".to_string(),
             badge: "Direct Process".to_string(),
             needs_rpc: false,
+            reward_label: None,
         },
         QuestInfo {
             id: "firefox".to_string(),
@@ -105,6 +112,7 @@ pub fn get_active_quests() -> &'static [QuestInfo] {
             icon_color: "#f97316".to_string(),
             badge: "Direct Process".to_string(),
             needs_rpc: false,
+            reward_label: None,
         },
         QuestInfo {
             id: "endfield".to_string(),
@@ -119,6 +127,7 @@ pub fn get_active_quests() -> &'static [QuestInfo] {
             icon_color: "#06b6d4".to_string(),
             badge: "Steam Verified".to_string(),
             needs_rpc: false,
+            reward_label: None,
         },
         QuestInfo {
             id: "monster_hunter".to_string(),
@@ -133,6 +142,7 @@ pub fn get_active_quests() -> &'static [QuestInfo] {
             icon_color: "#10b981".to_string(),
             badge: "Steam Verified".to_string(),
             needs_rpc: false,
+            reward_label: None,
         },
         QuestInfo {
             id: "maplestory".to_string(),
@@ -147,6 +157,7 @@ pub fn get_active_quests() -> &'static [QuestInfo] {
             icon_color: "#f97316".to_string(),
             badge: "Steam & Local RPC".to_string(),
             needs_rpc: true,
+            reward_label: None,
         },
         QuestInfo {
             id: "wow_forever".to_string(),
@@ -161,6 +172,7 @@ pub fn get_active_quests() -> &'static [QuestInfo] {
             icon_color: "#eab308".to_string(),
             badge: "Direct Process & RPC".to_string(),
             needs_rpc: true,
+            reward_label: None,
         },
         QuestInfo {
             id: "honkai_star_rail".to_string(),
@@ -175,6 +187,7 @@ pub fn get_active_quests() -> &'static [QuestInfo] {
             icon_color: "#6366f1".to_string(),
             badge: "Direct Process".to_string(),
             needs_rpc: true,
+            reward_label: None,
         },
         QuestInfo {
             id: "fortnite".to_string(),
@@ -189,6 +202,7 @@ pub fn get_active_quests() -> &'static [QuestInfo] {
             icon_color: "#38bdf8".to_string(),
             badge: "Direct Process & RPC".to_string(),
             needs_rpc: true,
+            reward_label: None,
         },
         QuestInfo {
             id: "zenless_zone_zero".to_string(),
@@ -203,6 +217,7 @@ pub fn get_active_quests() -> &'static [QuestInfo] {
             icon_color: "#facc15".to_string(),
             badge: "Direct Process & RPC".to_string(),
             needs_rpc: true,
+            reward_label: None,
         },
         QuestInfo {
             id: "ttk_infected".to_string(),
@@ -217,6 +232,7 @@ pub fn get_active_quests() -> &'static [QuestInfo] {
             icon_color: "#ef4444".to_string(),
             badge: "Direct Process & RPC".to_string(),
             needs_rpc: true,
+            reward_label: None,
         },
         QuestInfo {
             id: "petit_planet".to_string(),
@@ -231,6 +247,97 @@ pub fn get_active_quests() -> &'static [QuestInfo] {
             icon_color: "#34d399".to_string(),
             badge: "Direct Process & RPC".to_string(),
             needs_rpc: true,
+            reward_label: None,
+        },
+        QuestInfo {
+            id: "marathon_open_week".to_string(),
+            title: "Marathon Open Play Week".to_string(),
+            game_title: "Marathon".to_string(),
+            publisher: "Bungie".to_string(),
+            application_id: "1451409609632911453".to_string(),
+            exe_name: "Marathon.exe".to_string(),
+            steam_app_id: Some(3065800),
+            orbs_reward: 700,
+            required_minutes: 15,
+            icon_color: "#a3e635".to_string(),
+            badge: "Steam Verified".to_string(),
+            needs_rpc: false,
+            reward_label: None,
+        },
+        QuestInfo {
+            id: "warframe_tau_play".to_string(),
+            title: "Warframe Tau Play".to_string(),
+            game_title: "Warframe".to_string(),
+            publisher: "Digital Extremes".to_string(),
+            application_id: "1402418586244612216".to_string(),
+            exe_name: "Warframe.x64.exe".to_string(),
+            steam_app_id: Some(230410),
+            orbs_reward: 0,
+            required_minutes: 15,
+            icon_color: "#38bdf8".to_string(),
+            badge: "Steam Verified".to_string(),
+            needs_rpc: false,
+            reward_label: Some("Brysko Avatar Decoration".to_string()),
+        },
+        QuestInfo {
+            id: "marvel_rivals_s11_5".to_string(),
+            title: "Marvel Rivals S11.5 Play".to_string(),
+            game_title: "Marvel Rivals".to_string(),
+            publisher: "NetEase Games".to_string(),
+            application_id: "1314395942253756416".to_string(),
+            exe_name: "MarvelRivals.exe".to_string(),
+            steam_app_id: Some(2767030),
+            orbs_reward: 700,
+            required_minutes: 15,
+            icon_color: "#ef4444".to_string(),
+            badge: "Steam Verified".to_string(),
+            needs_rpc: false,
+            reward_label: None,
+        },
+        QuestInfo {
+            id: "stalzone".to_string(),
+            title: "STALZONE".to_string(),
+            game_title: "STALZONE".to_string(),
+            publisher: "EXBO".to_string(),
+            application_id: "1124351909235539978".to_string(),
+            exe_name: "STALCRAFT.exe".to_string(),
+            steam_app_id: Some(1818450),
+            orbs_reward: 700,
+            required_minutes: 15,
+            icon_color: "#f97316".to_string(),
+            badge: "Steam Verified".to_string(),
+            needs_rpc: false,
+            reward_label: None,
+        },
+        QuestInfo {
+            id: "old_school_runescape".to_string(),
+            title: "Old School RuneScape".to_string(),
+            game_title: "Old School RuneScape".to_string(),
+            publisher: "Jagex".to_string(),
+            application_id: "1180205756998488064".to_string(),
+            exe_name: "bin/win64/osclient.exe".to_string(),
+            steam_app_id: Some(1343370),
+            orbs_reward: 0,
+            required_minutes: 15,
+            icon_color: "#22c55e".to_string(),
+            badge: "Steam Verified".to_string(),
+            needs_rpc: false,
+            reward_label: Some("Gnome Child Avatar Decoration".to_string()),
+        },
+        QuestInfo {
+            id: "capcom_holiday".to_string(),
+            title: "Capcom Holiday".to_string(),
+            game_title: "Resident Evil Requiem".to_string(),
+            publisher: "Capcom".to_string(),
+            application_id: "1456485028350656512".to_string(),
+            exe_name: "re9.exe".to_string(),
+            steam_app_id: Some(3764200),
+            orbs_reward: 700,
+            required_minutes: 15,
+            icon_color: "#ef4444".to_string(),
+            badge: "Steam Verified".to_string(),
+            needs_rpc: false,
+            reward_label: None,
         },
     ]
     })
@@ -303,7 +410,7 @@ mod tests {
         let quests = get_active_quests();
         assert!(quests.len() >= 6);
         for q in quests {
-            assert_eq!(q.orbs_reward, 700);
+            assert!(q.orbs_reward > 0 || q.reward_label.is_some());
             assert_eq!(q.required_minutes, 15);
         }
     }
