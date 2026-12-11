@@ -66,10 +66,8 @@ impl GameProcessManager {
         let mut target_exe = self.target_dir.clone();
         for (idx, part) in parts.iter().enumerate() {
             let mut safe_part = part.replace([':', '*', '?', '"', '<', '>', '|', '\0'], "");
-            if idx == parts.len() - 1 {
-                if !safe_part.to_lowercase().ends_with(".exe") {
-                    safe_part.push_str(".exe");
-                }
+            if idx == parts.len() - 1 && !safe_part.to_lowercase().ends_with(".exe") {
+                safe_part.push_str(".exe");
             }
             if !safe_part.is_empty() {
                 target_exe.push(safe_part);
