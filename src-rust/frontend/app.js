@@ -624,7 +624,7 @@
     btnExportStats.addEventListener('click', async () => {
       const report = {
         app: 'ORBSHACKER',
-        version: 'v3.1.11',
+        version: 'v3.1.12',
         timestamp: new Date().toISOString(),
         active_quests_count: activeQuests.length,
         detectable_games_count: detectableGames.length,
@@ -742,10 +742,10 @@
         }
       } else {
         if (settingsUpdateStatus) {
-          settingsUpdateStatus.textContent = `У вас последняя версия (${info.currentVersion || 'v3.1.11'}) ✓`;
+          settingsUpdateStatus.textContent = `У вас последняя версия (${info.currentVersion || 'v3.1.12'}) ✓`;
         }
         if (isManual) {
-          addLog(`У вас установлена последняя актуальная версия (${info.currentVersion || 'v3.1.11'})!`, 'success');
+          addLog(`У вас установлена последняя актуальная версия (${info.currentVersion || 'v3.1.12'})!`, 'success');
         }
       }
     } catch (err) {
@@ -806,7 +806,7 @@
   function showUpdateModal(info) {
     if (!info || !modalUpdate) return;
     if (updateCurrentVer) updateCurrentVer.textContent = info.currentVersion ? `v${info.currentVersion.replace(/^v/, '')}` : 'v3.0.0';
-    if (updateNewVer) updateNewVer.textContent = info.latestVersion || 'v3.1.11';
+    if (updateNewVer) updateNewVer.textContent = info.latestVersion || 'v3.1.12';
     if (updateReleaseNotes) updateReleaseNotes.textContent = formatReleaseNotesRu(info.releaseNotes, info.latestVersion);
     if (updateProgressBox) updateProgressBox.style.display = 'none';
     if (btnStartDownloadUpdate) {
@@ -1025,6 +1025,7 @@
       }
     } catch (err) {
       addLog(`Failed to start farm: ${err.message}`, 'error');
+      showDesktopNotification('ORBSHACKER', err.message || 'Не удалось запустить фарм.');
     }
   }
 
@@ -1596,6 +1597,14 @@
       progressPercentSub.textContent = `${pct.toFixed(1)}%`;
       progressFill.style.width = `${pct}%`;
       updateMiniWidgetDisplay();
+    } else if (event === 'farm_game_started') {
+      const message = `Игра ${data.game_index}/${data.total_games}: ${data.game_title}. Оставь Discord для компьютера открытым и играй. Перед следующей игрой закрой предыдущую.`;
+      showDesktopNotification('ORBSHACKER', message);
+      addLog(message, 'info');
+    } else if (event === 'farm_error') {
+      resetFarmingState();
+      showDesktopNotification('ORBSHACKER', data.message || 'Не удалось запустить следующую игру.');
+      addLog(`Фарм остановлен: ${data.message || 'не удалось запустить следующую игру.'}`, 'error');
     } else if (event === 'farm_completed') {
       resetFarmingState();
       playCompletionChime();

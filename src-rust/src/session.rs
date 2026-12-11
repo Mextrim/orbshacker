@@ -120,33 +120,50 @@ impl FarmSession {
             return Err("No matching quests selected".to_string());
         }
 
-        let real_game_quest = target_quests.iter().find(|quest| quest.requires_real_game);
-        if let Some(quest) = real_game_quest {
-            if target_quests.len() != 1 {
-                return Err("Для игровых квестов запускай по одной игре за раз. Выбери отдельную карточку квеста.".to_string());
-            }
+        let real_game_schedule: Vec<(QuestInfo, u64)> = target_quests
+            .iter()
+            .filter(|quest| quest.requires_real_game)
+            .cloned()
+            .map(|quest| {
+                let minutes = duration_minutes.max(quest.required_minutes) as u64;
+                (quest, minutes * 60)
+            })
+            .collect();
+        if !real_game_schedule.is_empty() {
             if !crate::discord_rpc::is_discord_available() {
                 return Err("Открой и войди в Discord для компьютера. Веб-версия не передаёт прогресс этого игрового квеста.".to_string());
             }
-            let steam_app_id = quest
-                .steam_app_id
-                .ok_or_else(|| format!("Для '{}' не настроен Steam App ID", quest.game_title))?;
-            SteamHelper::launch_game(steam_app_id)?;
+            for (quest, _) in &real_game_schedule {
+                if quest.steam_app_id.is_none() {
+                    return Err(format!("Для '{}' не настроен Steam App ID", quest.game_title));
+                }
+            }
+            let first_quest = &real_game_schedule[0].0;
+            SteamHelper::launch_game(first_quest.steam_app_id.unwrap())?;
             event_callback(
                 "log",
                 serde_json::json!({
                     "level": "success",
-                    "message": format!("Запущена настоящая игра '{}' через Steam. Оставь Discord для компьютера открытым и играй минимум {} минут.", quest.game_title, quest.required_minutes)
+                    "message": format!("Запущена настоящая игра '{}' через Steam. Оставь Discord для компьютера открытым и играй минимум {} минут.", first_quest.game_title, real_game_schedule[0].1 / 60)
+                }),
+            );
+            event_callback(
+                "farm_game_started",
+                serde_json::json!({
+                    "game_title": first_quest.game_title,
+                    "game_index": 1,
+                    "total_games": real_game_schedule.len()
                 }),
             );
         }
 
-        let duration_minutes = target_quests
-            .iter()
-            .filter(|quest| quest.requires_real_game)
-            .map(|quest| quest.required_minutes)
-            .fold(duration_minutes, u32::max);
-        let dur_secs = (duration_minutes as u64) * 60;
+        let dur_secs = if real_game_schedule.len() > 1 {
+            real_game_schedule.iter().map(|(_, seconds)| seconds).sum()
+        } else if let Some((_, seconds)) = real_game_schedule.first() {
+            *seconds
+        } else {
+            (duration_minutes as u64) * 60
+        };
         self.total_seconds.store(dur_secs, Ordering::SeqCst);
         self.elapsed.store(0, Ordering::SeqCst);
         self.is_running.store(true, Ordering::SeqCst);
@@ -257,7 +274,7 @@ impl FarmSession {
 
         let total_orbs: u32 = target_quests.iter().map(|q| q.orbs_reward).sum();
         let now = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_secs();
-        if real_game_quest.is_some() {
+        if !real_game_schedule.is_empty() {
             self.app_presence.set_state(PresenceState::Idle);
         } else {
             self.app_presence.set_state(PresenceState::FarmingQuests {
@@ -276,8 +293,19 @@ impl FarmSession {
         let verification_required = quests_for_tick.iter().any(|quest| quest.requires_real_game);
         let cb = event_callback.clone();
         let presence_for_ticker = self.app_presence.clone();
+        let next_game_schedule: Vec<(u64, QuestInfo, usize, u64)> = real_game_schedule
+            .iter()
+            .enumerate()
+            .skip(1)
+            .scan(real_game_schedule.first().map(|(_, seconds)| *seconds).unwrap_or(0), |start, (index, (quest, seconds))| {
+                let scheduled_at = *start;
+                *start += *seconds;
+                Some((scheduled_at, quest.clone(), index + 1, *seconds))
+            })
+            .collect();
 
         let handle = thread::spawn(move || {
+            let mut next_game_index = 0;
             while running_flag.load(Ordering::SeqCst) {
                 thread::sleep(Duration::from_secs(1));
                 if !running_flag.load(Ordering::SeqCst) {
@@ -285,6 +313,42 @@ impl FarmSession {
                 }
 
                 let cur_elapsed = elapsed_counter.fetch_add(1, Ordering::SeqCst) + 1;
+
+                if let Some((scheduled_at, quest, game_index, game_seconds)) = next_game_schedule.get(next_game_index) {
+                    if cur_elapsed >= *scheduled_at {
+                        let launch_result = quest
+                            .steam_app_id
+                            .ok_or_else(|| format!("Для '{}' не настроен Steam App ID", quest.game_title))
+                            .and_then(SteamHelper::launch_game);
+                        match launch_result {
+                            Ok(()) => {
+                                cb(
+                                    "farm_game_started",
+                                    serde_json::json!({
+                                        "game_title": quest.game_title,
+                                        "game_index": game_index,
+                                        "total_games": next_game_schedule.len() + 1
+                                    }),
+                                );
+                                cb(
+                                    "log",
+                                    serde_json::json!({
+                                        "level": "success",
+                                        "message": format!("Запущена следующая игра '{}'. Закрой предыдущую игру, оставь Discord для компьютера открытым и играй минимум {} минут.", quest.game_title, game_seconds / 60)
+                                    }),
+                                );
+                            }
+                            Err(error) => {
+                                running_flag.store(false, Ordering::SeqCst);
+                                presence_for_ticker.set_state(PresenceState::Idle);
+                                cb("farm_error", serde_json::json!({"message": error}));
+                                break;
+                            }
+                        }
+                        next_game_index += 1;
+                    }
+                }
+
                 let percent = if total_secs_val > 0 {
                     ((cur_elapsed as f64) / (total_secs_val as f64) * 100.0).min(100.0)
                 } else {
