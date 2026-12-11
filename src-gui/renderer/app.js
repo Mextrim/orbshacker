@@ -624,7 +624,7 @@
     btnExportStats.addEventListener('click', async () => {
       const report = {
         app: 'ORBSHACKER',
-        version: 'v3.1.12',
+        version: 'v3.1.13',
         timestamp: new Date().toISOString(),
         active_quests_count: activeQuests.length,
         detectable_games_count: detectableGames.length,
@@ -742,10 +742,10 @@
         }
       } else {
         if (settingsUpdateStatus) {
-          settingsUpdateStatus.textContent = `У вас последняя версия (${info.currentVersion || 'v3.1.12'}) ✓`;
+          settingsUpdateStatus.textContent = `У вас последняя версия (${info.currentVersion || 'v3.1.13'}) ✓`;
         }
         if (isManual) {
-          addLog(`У вас установлена последняя актуальная версия (${info.currentVersion || 'v3.1.12'})!`, 'success');
+          addLog(`У вас установлена последняя актуальная версия (${info.currentVersion || 'v3.1.13'})!`, 'success');
         }
       }
     } catch (err) {
@@ -806,7 +806,7 @@
   function showUpdateModal(info) {
     if (!info || !modalUpdate) return;
     if (updateCurrentVer) updateCurrentVer.textContent = info.currentVersion ? `v${info.currentVersion.replace(/^v/, '')}` : 'v3.0.0';
-    if (updateNewVer) updateNewVer.textContent = info.latestVersion || 'v3.1.12';
+    if (updateNewVer) updateNewVer.textContent = info.latestVersion || 'v3.1.13';
     if (updateReleaseNotes) updateReleaseNotes.textContent = formatReleaseNotesRu(info.releaseNotes, info.latestVersion);
     if (updateProgressBox) updateProgressBox.style.display = 'none';
     if (btnStartDownloadUpdate) {
@@ -1599,8 +1599,19 @@
       updateMiniWidgetDisplay();
     } else if (event === 'farm_game_started') {
       const message = `Игра ${data.game_index}/${data.total_games}: ${data.game_title}. Оставь Discord для компьютера открытым и играй. Перед следующей игрой закрой предыдущую.`;
+      farmingStatusText.textContent = `Запуск: ${data.game_title}`;
       showDesktopNotification('ORBSHACKER', message);
       addLog(message, 'info');
+    } else if (event === 'farm_waiting_for_game') {
+      const message = `Таймер на паузе: процесс игры «${data.game_title}» не найден. Установи и запусти игру, затем прими квест и выбери «Компьютер» в Discord.`;
+      farmingStatusText.textContent = `Ожидание игры: ${data.game_title}`;
+      showDesktopNotification('ORBSHACKER', message);
+      addLog(message, 'warn');
+    } else if (event === 'farm_game_detected') {
+      const message = `Процесс игры «${data.game_title}» обнаружен (${data.game_index}/${data.total_games}); таймер считает только время запуска игры.`;
+      farmingStatusText.textContent = `Игра активна: ${data.game_title}`;
+      showDesktopNotification('ORBSHACKER', message);
+      addLog(message, 'success');
     } else if (event === 'farm_error') {
       resetFarmingState();
       showDesktopNotification('ORBSHACKER', data.message || 'Не удалось запустить следующую игру.');

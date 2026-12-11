@@ -125,7 +125,7 @@ impl FarmSession {
             .filter(|quest| quest.requires_real_game)
             .cloned()
             .map(|quest| {
-                let minutes = duration_minutes.max(quest.required_minutes) as u64;
+                let minutes = duration_minutes.max(quest.required_minutes.saturating_add(2)) as u64;
                 (quest, minutes * 60)
             })
             .collect();
@@ -293,23 +293,61 @@ impl FarmSession {
         let verification_required = quests_for_tick.iter().any(|quest| quest.requires_real_game);
         let cb = event_callback.clone();
         let presence_for_ticker = self.app_presence.clone();
-        let next_game_schedule: Vec<(u64, QuestInfo, usize, u64)> = real_game_schedule
+        let game_schedule: Vec<(u64, QuestInfo, usize, u64)> = real_game_schedule
             .iter()
             .enumerate()
-            .skip(1)
-            .scan(real_game_schedule.first().map(|(_, seconds)| *seconds).unwrap_or(0), |start, (index, (quest, seconds))| {
+            .scan(0u64, |start, (index, (quest, seconds))| {
                 let scheduled_at = *start;
                 *start += *seconds;
                 Some((scheduled_at, quest.clone(), index + 1, *seconds))
             })
             .collect();
+        let next_game_schedule: Vec<(u64, QuestInfo, usize, u64)> =
+            game_schedule.iter().skip(1).cloned().collect();
 
         let handle = thread::spawn(move || {
             let mut next_game_index = 0;
+            let mut waiting_game_id: Option<String> = None;
+            let mut active_game_id: Option<String> = None;
             while running_flag.load(Ordering::SeqCst) {
                 thread::sleep(Duration::from_secs(1));
                 if !running_flag.load(Ordering::SeqCst) {
                     break;
+                }
+
+                let elapsed_before_tick = elapsed_counter.load(Ordering::SeqCst);
+                if let Some((_, quest, game_index, _)) = game_schedule
+                    .iter()
+                    .rev()
+                    .find(|(start, _, _, _)| elapsed_before_tick >= *start)
+                {
+                    if !SteamHelper::is_process_running(&quest.exe_name) {
+                        if waiting_game_id.as_deref() != Some(&quest.id) {
+                            waiting_game_id = Some(quest.id.clone());
+                            cb(
+                                "farm_waiting_for_game",
+                                serde_json::json!({
+                                    "game_title": quest.game_title,
+                                    "game_index": game_index,
+                                    "total_games": game_schedule.len()
+                                }),
+                            );
+                        }
+                        continue;
+                    }
+
+                    if active_game_id.as_deref() != Some(&quest.id) {
+                        active_game_id = Some(quest.id.clone());
+                        waiting_game_id = None;
+                        cb(
+                            "farm_game_detected",
+                            serde_json::json!({
+                                "game_title": quest.game_title,
+                                "game_index": game_index,
+                                "total_games": game_schedule.len()
+                            }),
+                        );
+                    }
                 }
 
                 let cur_elapsed = elapsed_counter.fetch_add(1, Ordering::SeqCst) + 1;

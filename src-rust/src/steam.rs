@@ -6,6 +6,37 @@ use std::process::Command;
 pub struct SteamHelper;
 
 impl SteamHelper {
+    pub fn is_process_running(executable: &str) -> bool {
+        #[cfg(windows)]
+        {
+            let Some(name) = Path::new(executable).file_name() else {
+                return false;
+            };
+            let target = name.to_string_lossy();
+            use std::os::windows::process::CommandExt;
+            const CREATE_NO_WINDOW: u32 = 0x08000000;
+            let Ok(output) = Command::new("tasklist")
+                .args(["/FO", "CSV", "/NH"])
+                .creation_flags(CREATE_NO_WINDOW)
+                .output()
+            else {
+                return false;
+            };
+            let processes = String::from_utf8_lossy(&output.stdout);
+            processes.lines().any(|line| {
+                line.split('"')
+                    .nth(1)
+                    .is_some_and(|process| process.eq_ignore_ascii_case(&target))
+            })
+        }
+
+        #[cfg(not(windows))]
+        {
+            let _ = executable;
+            false
+        }
+    }
+
     pub fn launch_game(app_id: u64) -> Result<(), String> {
         let steam_path = Self::find_steam_path()
             .ok_or_else(|| "Не удалось найти Steam. Установите и запустите Steam, затем повторите.".to_string())?;
