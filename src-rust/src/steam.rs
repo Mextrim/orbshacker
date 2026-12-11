@@ -6,6 +6,30 @@ use std::process::Command;
 pub struct SteamHelper;
 
 impl SteamHelper {
+    pub fn launch_game(app_id: u64) -> Result<(), String> {
+        let steam_path = Self::find_steam_path()
+            .ok_or_else(|| "Не удалось найти Steam. Установите и запустите Steam, затем повторите.".to_string())?;
+        let steam_exe = steam_path.join("steam.exe");
+        if !steam_exe.exists() {
+            return Err(format!("Не найден исполняемый файл Steam: {}", steam_exe.display()));
+        }
+
+        let mut command = Command::new(steam_exe);
+        command.arg("-applaunch").arg(app_id.to_string());
+
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            const CREATE_NO_WINDOW: u32 = 0x08000000;
+            command.creation_flags(CREATE_NO_WINDOW);
+        }
+
+        command
+            .spawn()
+            .map_err(|error| format!("Не удалось запустить игру через Steam: {error}"))?;
+        Ok(())
+    }
+
     pub fn find_steam_path() -> Option<PathBuf> {
         static CACHED_STEAM_PATH: OnceLock<Option<PathBuf>> = OnceLock::new();
         CACHED_STEAM_PATH.get_or_init(|| {

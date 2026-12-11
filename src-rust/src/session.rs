@@ -120,6 +120,32 @@ impl FarmSession {
             return Err("No matching quests selected".to_string());
         }
 
+        let real_game_quest = target_quests.iter().find(|quest| quest.requires_real_game);
+        if let Some(quest) = real_game_quest {
+            if target_quests.len() != 1 {
+                return Err("Для игровых квестов запускай по одной игре за раз. Выбери отдельную карточку квеста.".to_string());
+            }
+            if !crate::discord_rpc::is_discord_available() {
+                return Err("Открой и войди в Discord для компьютера. Веб-версия не передаёт прогресс этого игрового квеста.".to_string());
+            }
+            let steam_app_id = quest
+                .steam_app_id
+                .ok_or_else(|| format!("Для '{}' не настроен Steam App ID", quest.game_title))?;
+            SteamHelper::launch_game(steam_app_id)?;
+            event_callback(
+                "log",
+                serde_json::json!({
+                    "level": "success",
+                    "message": format!("Запущена настоящая игра '{}' через Steam. Оставь Discord для компьютера открытым и играй минимум {} минут.", quest.game_title, quest.required_minutes)
+                }),
+            );
+        }
+
+        let duration_minutes = target_quests
+            .iter()
+            .filter(|quest| quest.requires_real_game)
+            .map(|quest| quest.required_minutes)
+            .fold(duration_minutes, u32::max);
         let dur_secs = (duration_minutes as u64) * 60;
         self.total_seconds.store(dur_secs, Ordering::SeqCst);
         self.elapsed.store(0, Ordering::SeqCst);
@@ -131,6 +157,11 @@ impl FarmSession {
 
         let mut count = 0;
         for quest in &target_quests {
+            if quest.requires_real_game {
+                count += 1;
+                continue;
+            }
+
             // 1. Steam manifest
             if let Some(steam_id) = quest.steam_app_id {
                 if let Ok(manifest) = SteamHelper::register_steam_manifest(steam_id, &quest.game_title) {
@@ -226,18 +257,23 @@ impl FarmSession {
 
         let total_orbs: u32 = target_quests.iter().map(|q| q.orbs_reward).sum();
         let now = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_secs();
-        self.app_presence.set_state(PresenceState::FarmingQuests {
-            quest_count: target_quests.len(),
-            total_orbs,
-            start_ts: now,
-            end_ts: now + dur_secs,
-        });
+        if real_game_quest.is_some() {
+            self.app_presence.set_state(PresenceState::Idle);
+        } else {
+            self.app_presence.set_state(PresenceState::FarmingQuests {
+                quest_count: target_quests.len(),
+                total_orbs,
+                start_ts: now,
+                end_ts: now + dur_secs,
+            });
+        }
 
         // Background ticker
         let running_flag = self.is_running.clone();
         let elapsed_counter = self.elapsed.clone();
         let total_secs_val = dur_secs;
         let quests_for_tick = target_quests.clone();
+        let verification_required = quests_for_tick.iter().any(|quest| quest.requires_real_game);
         let cb = event_callback.clone();
         let presence_for_ticker = self.app_presence.clone();
 
@@ -268,12 +304,17 @@ impl FarmSession {
                 if cur_elapsed >= total_secs_val {
                     running_flag.store(false, Ordering::SeqCst);
                     let total_orbs: u32 = quests_for_tick.iter().map(|q| q.orbs_reward).sum();
-                    presence_for_ticker.set_state(PresenceState::QuestsCompleted { total_orbs });
+                    if verification_required {
+                        presence_for_ticker.set_state(PresenceState::Idle);
+                    } else {
+                        presence_for_ticker.set_state(PresenceState::QuestsCompleted { total_orbs });
+                    }
                     cb(
                         "farm_completed",
                         serde_json::json!({
                             "total_orbs": total_orbs,
-                            "completed_count": quests_for_tick.len()
+                            "completed_count": quests_for_tick.len(),
+                            "verification_required": verification_required
                         }),
                     );
                     break;

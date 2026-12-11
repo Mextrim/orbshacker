@@ -624,7 +624,7 @@
     btnExportStats.addEventListener('click', async () => {
       const report = {
         app: 'ORBSHACKER',
-        version: 'v3.1.10',
+        version: 'v3.1.11',
         timestamp: new Date().toISOString(),
         active_quests_count: activeQuests.length,
         detectable_games_count: detectableGames.length,
@@ -742,10 +742,10 @@
         }
       } else {
         if (settingsUpdateStatus) {
-          settingsUpdateStatus.textContent = `У вас последняя версия (${info.currentVersion || 'v3.1.10'}) ✓`;
+          settingsUpdateStatus.textContent = `У вас последняя версия (${info.currentVersion || 'v3.1.11'}) ✓`;
         }
         if (isManual) {
-          addLog(`У вас установлена последняя актуальная версия (${info.currentVersion || 'v3.1.10'})!`, 'success');
+          addLog(`У вас установлена последняя актуальная версия (${info.currentVersion || 'v3.1.11'})!`, 'success');
         }
       }
     } catch (err) {
@@ -806,7 +806,7 @@
   function showUpdateModal(info) {
     if (!info || !modalUpdate) return;
     if (updateCurrentVer) updateCurrentVer.textContent = info.currentVersion ? `v${info.currentVersion.replace(/^v/, '')}` : 'v3.0.0';
-    if (updateNewVer) updateNewVer.textContent = info.latestVersion || 'v3.1.10';
+    if (updateNewVer) updateNewVer.textContent = info.latestVersion || 'v3.1.11';
     if (updateReleaseNotes) updateReleaseNotes.textContent = formatReleaseNotesRu(info.releaseNotes, info.latestVersion);
     if (updateProgressBox) updateProgressBox.style.display = 'none';
     if (btnStartDownloadUpdate) {
@@ -1599,11 +1599,17 @@
     } else if (event === 'farm_completed') {
       resetFarmingState();
       playCompletionChime();
-      showDesktopNotification('ORBSHACKER', `🎉 Все задания Discord выполнены! +${data.total_orbs} Orbs получено!`);
-      modalCompleted.classList.add('active');
-      addLog(`🎉 All quests completed! +${data.total_orbs} Orbs earned!`, 'success');
+      if (data.verification_required) {
+        const message = 'Таймер завершён. Проверь прогресс квеста в Discord для компьютера; программа не может подтвердить награду.';
+        showDesktopNotification('ORBSHACKER', message);
+        addLog(message, 'info');
+      } else {
+        showDesktopNotification('ORBSHACKER', `🎉 Все задания Discord выполнены! +${data.total_orbs} Orbs получено!`);
+        modalCompleted.classList.add('active');
+        addLog(`🎉 All quests completed! +${data.total_orbs} Orbs earned!`, 'success');
+        triggerAutoShutdownCountdown();
+      }
       updateMiniWidgetDisplay();
-      triggerAutoShutdownCountdown();
     } else if (event === 'badge_tick') {
       if (data.mode === 'count' || data.mode === 'single') {
         const remaining = Math.max(0, data.target_seconds - data.elapsed_seconds);

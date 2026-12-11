@@ -17,6 +17,8 @@ pub struct QuestInfo {
     pub needs_rpc: bool,
     #[serde(default)]
     pub reward_label: Option<String>,
+    #[serde(default)]
+    pub requires_real_game: bool,
 }
 
 static ACTIVE_QUESTS: OnceLock<Vec<QuestInfo>> = OnceLock::new();
@@ -38,6 +40,7 @@ pub fn get_active_quests() -> &'static [QuestInfo] {
             badge: "Steam & Local RPC".to_string(),
             needs_rpc: true,
             reward_label: None,
+            requires_real_game: false,
         },
         QuestInfo {
             id: "cod_mw4".to_string(),
@@ -53,6 +56,7 @@ pub fn get_active_quests() -> &'static [QuestInfo] {
             badge: "Steam Verified".to_string(),
             needs_rpc: false,
             reward_label: None,
+            requires_real_game: false,
         },
         QuestInfo {
             id: "where_winds_meet".to_string(),
@@ -68,6 +72,7 @@ pub fn get_active_quests() -> &'static [QuestInfo] {
             badge: "Steam & Local RPC".to_string(),
             needs_rpc: true,
             reward_label: None,
+            requires_real_game: false,
         },
         QuestInfo {
             id: "once_human".to_string(),
@@ -83,6 +88,7 @@ pub fn get_active_quests() -> &'static [QuestInfo] {
             badge: "Steam Verified".to_string(),
             needs_rpc: false,
             reward_label: None,
+            requires_real_game: false,
         },
         QuestInfo {
             id: "nights_in_forest".to_string(),
@@ -98,6 +104,7 @@ pub fn get_active_quests() -> &'static [QuestInfo] {
             badge: "Direct Process".to_string(),
             needs_rpc: false,
             reward_label: None,
+            requires_real_game: false,
         },
         QuestInfo {
             id: "firefox".to_string(),
@@ -113,6 +120,7 @@ pub fn get_active_quests() -> &'static [QuestInfo] {
             badge: "Direct Process".to_string(),
             needs_rpc: false,
             reward_label: None,
+            requires_real_game: false,
         },
         QuestInfo {
             id: "endfield".to_string(),
@@ -128,6 +136,7 @@ pub fn get_active_quests() -> &'static [QuestInfo] {
             badge: "Steam Verified".to_string(),
             needs_rpc: false,
             reward_label: None,
+            requires_real_game: false,
         },
         QuestInfo {
             id: "monster_hunter".to_string(),
@@ -143,6 +152,7 @@ pub fn get_active_quests() -> &'static [QuestInfo] {
             badge: "Steam Verified".to_string(),
             needs_rpc: false,
             reward_label: None,
+            requires_real_game: false,
         },
         QuestInfo {
             id: "maplestory".to_string(),
@@ -158,6 +168,7 @@ pub fn get_active_quests() -> &'static [QuestInfo] {
             badge: "Steam & Local RPC".to_string(),
             needs_rpc: true,
             reward_label: None,
+            requires_real_game: false,
         },
         QuestInfo {
             id: "wow_forever".to_string(),
@@ -173,6 +184,7 @@ pub fn get_active_quests() -> &'static [QuestInfo] {
             badge: "Direct Process & RPC".to_string(),
             needs_rpc: true,
             reward_label: None,
+            requires_real_game: false,
         },
         QuestInfo {
             id: "honkai_star_rail".to_string(),
@@ -188,6 +200,7 @@ pub fn get_active_quests() -> &'static [QuestInfo] {
             badge: "Direct Process".to_string(),
             needs_rpc: true,
             reward_label: None,
+            requires_real_game: false,
         },
         QuestInfo {
             id: "fortnite".to_string(),
@@ -203,6 +216,7 @@ pub fn get_active_quests() -> &'static [QuestInfo] {
             badge: "Direct Process & RPC".to_string(),
             needs_rpc: true,
             reward_label: None,
+            requires_real_game: false,
         },
         QuestInfo {
             id: "zenless_zone_zero".to_string(),
@@ -218,6 +232,7 @@ pub fn get_active_quests() -> &'static [QuestInfo] {
             badge: "Direct Process & RPC".to_string(),
             needs_rpc: true,
             reward_label: None,
+            requires_real_game: false,
         },
         QuestInfo {
             id: "ttk_infected".to_string(),
@@ -233,6 +248,7 @@ pub fn get_active_quests() -> &'static [QuestInfo] {
             badge: "Direct Process & RPC".to_string(),
             needs_rpc: true,
             reward_label: None,
+            requires_real_game: false,
         },
         QuestInfo {
             id: "petit_planet".to_string(),
@@ -248,6 +264,7 @@ pub fn get_active_quests() -> &'static [QuestInfo] {
             badge: "Direct Process & RPC".to_string(),
             needs_rpc: true,
             reward_label: None,
+            requires_real_game: false,
         },
         QuestInfo {
             id: "marathon_open_week".to_string(),
@@ -260,9 +277,10 @@ pub fn get_active_quests() -> &'static [QuestInfo] {
             orbs_reward: 700,
             required_minutes: 15,
             icon_color: "#a3e635".to_string(),
-            badge: "Steam & Local RPC".to_string(),
-            needs_rpc: true,
+            badge: "Steam Verified".to_string(),
+            needs_rpc: false,
             reward_label: None,
+            requires_real_game: true,
         },
         QuestInfo {
             id: "warframe_tau_play".to_string(),
@@ -275,9 +293,10 @@ pub fn get_active_quests() -> &'static [QuestInfo] {
             orbs_reward: 0,
             required_minutes: 15,
             icon_color: "#38bdf8".to_string(),
-            badge: "Steam & Local RPC".to_string(),
-            needs_rpc: true,
+            badge: "Steam Verified".to_string(),
+            needs_rpc: false,
             reward_label: Some("Brysko Avatar Decoration".to_string()),
+            requires_real_game: true,
         },
         QuestInfo {
             id: "marvel_rivals_s11_5".to_string(),
@@ -290,9 +309,10 @@ pub fn get_active_quests() -> &'static [QuestInfo] {
             orbs_reward: 700,
             required_minutes: 15,
             icon_color: "#ef4444".to_string(),
-            badge: "Steam & Local RPC".to_string(),
-            needs_rpc: true,
+            badge: "Steam Verified".to_string(),
+            needs_rpc: false,
             reward_label: None,
+            requires_real_game: true,
         },
         QuestInfo {
             id: "stalzone".to_string(),
@@ -305,9 +325,10 @@ pub fn get_active_quests() -> &'static [QuestInfo] {
             orbs_reward: 700,
             required_minutes: 15,
             icon_color: "#f97316".to_string(),
-            badge: "Steam & Local RPC".to_string(),
-            needs_rpc: true,
+            badge: "Steam Verified".to_string(),
+            needs_rpc: false,
             reward_label: None,
+            requires_real_game: true,
         },
         QuestInfo {
             id: "old_school_runescape".to_string(),
@@ -320,9 +341,10 @@ pub fn get_active_quests() -> &'static [QuestInfo] {
             orbs_reward: 0,
             required_minutes: 15,
             icon_color: "#22c55e".to_string(),
-            badge: "Steam & Local RPC".to_string(),
-            needs_rpc: true,
+            badge: "Steam Verified".to_string(),
+            needs_rpc: false,
             reward_label: Some("Gnome Child Avatar Decoration".to_string()),
+            requires_real_game: true,
         },
         QuestInfo {
             id: "capcom_holiday".to_string(),
@@ -335,9 +357,10 @@ pub fn get_active_quests() -> &'static [QuestInfo] {
             orbs_reward: 700,
             required_minutes: 15,
             icon_color: "#ef4444".to_string(),
-            badge: "Steam & Local RPC".to_string(),
-            needs_rpc: true,
+            badge: "Steam Verified".to_string(),
+            needs_rpc: false,
             reward_label: None,
+            requires_real_game: true,
         },
     ]
     })
