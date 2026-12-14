@@ -269,12 +269,20 @@ impl FarmSession {
                 let _ = faker.launch_stub("Roblox.exe", &quest.game_title, dur_secs, quest.steam_app_id);
             }
 
-            // For Marathon Symbiosis (Open Play Week), Discord relies on Steam installdir + Marathon.exe
+            // For Marathon Symbiosis (Open Play Week, Steam AppID 3065800), Discord relies on Steam installdir + Marathon.exe / MarathonLauncher.exe
             if quest.id == "marathon_open_week" {
                 let _ = faker.launch_stub("Marathon.exe", &quest.game_title, dur_secs, quest.steam_app_id);
+                let _ = faker.launch_stub("MarathonLauncher.exe", &quest.game_title, dur_secs, quest.steam_app_id);
                 let _ = faker.launch_stub("Marathon-Win64-Shipping.exe", &quest.game_title, dur_secs, quest.steam_app_id);
                 if let Some(steamapps) = SteamHelper::get_steamapps_dir() {
                     let steam_game_dir = steamapps.join("common").join("Marathon");
+                    let _ = faker.launch_stub_in_dir(
+                        steam_game_dir.clone(),
+                        "MarathonLauncher.exe",
+                        &quest.game_title,
+                        dur_secs,
+                        quest.steam_app_id,
+                    );
                     if let Ok(path) = faker.launch_stub_in_dir(
                         steam_game_dir,
                         "Marathon.exe",
