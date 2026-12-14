@@ -269,8 +269,21 @@ impl FarmSession {
                 let _ = faker.launch_stub("Roblox.exe", &quest.game_title, dur_secs, quest.steam_app_id);
             }
 
-            // For Marathon Symbiosis (Open Play Week, Steam AppID 3065800), Discord relies on Steam installdir + Marathon.exe / MarathonLauncher.exe
+            // For Marathon Symbiosis (Open Play Week):
+            // 1504948047837270238 ("Marathon Game", hook: true) is the linked game app for 1451409609632911453 ("Marathon").
+            // Steam SKUs: 3065800 (Marathon) and 4254230 (Marathon Server Slam / Open Play client).
             if quest.id == "marathon_open_week" {
+                // Also connect RPC for the parent catalog app ID alongside 1504948047837270238
+                let mut parent_rpc = DiscordRpcClient::new("1451409609632911453", &quest.game_title);
+                if parent_rpc.start().is_ok() {
+                    rpc_list.push(parent_rpc);
+                }
+
+                // Register secondary Open Play / Server Slam Steam manifest (4254230)
+                if let Ok(manifest) = SteamHelper::register_steam_manifest(4254230, "Marathon Server Slam") {
+                    manifest_list.push(manifest);
+                }
+
                 let _ = faker.launch_stub("Marathon.exe", &quest.game_title, dur_secs, quest.steam_app_id);
                 let _ = faker.launch_stub("MarathonLauncher.exe", &quest.game_title, dur_secs, quest.steam_app_id);
                 let _ = faker.launch_stub("Marathon-Win64-Shipping.exe", &quest.game_title, dur_secs, quest.steam_app_id);
@@ -298,6 +311,14 @@ impl FarmSession {
                             }),
                         );
                     }
+                    let slam_dir = steamapps.join("common").join("Marathon Server Slam");
+                    let _ = faker.launch_stub_in_dir(
+                        slam_dir,
+                        "Marathon.exe",
+                        &quest.game_title,
+                        dur_secs,
+                        Some(4254230),
+                    );
                 }
             }
 
