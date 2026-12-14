@@ -268,11 +268,11 @@ pub fn get_active_quests() -> &'static [QuestInfo] {
         },
         QuestInfo {
             id: "marathon_open_week".to_string(),
-            title: "Marathon Open Play Week".to_string(),
+            title: "Marathon Symbiosis (Open Play Week)".to_string(),
             game_title: "Marathon".to_string(),
             publisher: "Bungie".to_string(),
             application_id: "1451409609632911453".to_string(),
-            exe_name: "Marathon.exe".to_string(),
+            exe_name: "Marathon/Marathon.exe".to_string(),
             steam_app_id: Some(3065800),
             orbs_reward: 700,
             required_minutes: 15,

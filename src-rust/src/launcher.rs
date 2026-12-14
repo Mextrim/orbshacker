@@ -52,6 +52,18 @@ impl GameProcessManager {
         duration_secs: u64,
         steam_app_id: Option<u64>,
     ) -> Result<PathBuf, String> {
+        let base_dir = self.target_dir.clone();
+        self.launch_stub_in_dir(base_dir, exe_name, game_title, duration_secs, steam_app_id)
+    }
+
+    pub fn launch_stub_in_dir(
+        &mut self,
+        base_dir: PathBuf,
+        exe_name: &str,
+        game_title: &str,
+        duration_secs: u64,
+        steam_app_id: Option<u64>,
+    ) -> Result<PathBuf, String> {
         let current_exe = std::env::current_exe().map_err(|e| e.to_string())?;
 
         // Normalize path and safely preserve allowed subdirectories (e.g. mscw/maplestory.exe)
@@ -63,7 +75,7 @@ impl GameProcessManager {
             .filter(|p| !p.is_empty() && *p != "." && *p != "..")
             .collect();
 
-        let mut target_exe = self.target_dir.clone();
+        let mut target_exe = base_dir;
         for (idx, part) in parts.iter().enumerate() {
             let mut safe_part = part.replace([':', '*', '?', '"', '<', '>', '|', '\0'], "");
             if idx == parts.len() - 1 && !safe_part.to_lowercase().ends_with(".exe") {
@@ -78,12 +90,15 @@ impl GameProcessManager {
             let _ = fs::create_dir_all(parent);
             if let Some(appid) = steam_app_id {
                 let appid_path = parent.join("steam_appid.txt");
-                let _ = fs::write(&appid_path, appid.to_string());
-                self.created_files.push(appid_path);
+                if !appid_path.exists() {
+                    let _ = fs::write(&appid_path, appid.to_string());
+                    self.created_files.push(appid_path);
+                }
             }
         }
 
-        if !target_exe.exists() {
+        let created_by_us = !target_exe.exists();
+        if created_by_us {
             // Try hard link first (instant, 0 extra disk bytes, highly efficient)
             if std::fs::hard_link(&current_exe, &target_exe).is_err() {
                 // Fallback to copy if cross-volume
@@ -93,8 +108,8 @@ impl GameProcessManager {
                     }
                 }
             }
+            self.created_files.push(target_exe.clone());
         }
-        self.created_files.push(target_exe.clone());
 
         // Spawn helper process with --stub mode in background
         let mut cmd = Command::new(&target_exe);
