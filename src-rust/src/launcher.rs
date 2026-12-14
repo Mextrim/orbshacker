@@ -139,18 +139,33 @@ impl GameProcessManager {
     }
 
     pub fn stop_all(&mut self) {
-        for mut p in self.processes.drain(..) {
+        let mut procs: Vec<LaunchedProcess> = self.processes.drain(..).collect();
+        // Send kill signal to all child stub processes immediately in parallel
+        for p in &mut procs {
             let _ = p.child.kill();
+        }
+        for mut p in procs {
             let _ = p.child.wait();
         }
 
-        // Wait brief instant for OS handles to close before deleting files
-        std::thread::sleep(std::time::Duration::from_millis(50));
-
-        for file in self.created_files.drain(..) {
-            if file.exists() {
-                let _ = fs::remove_file(&file);
+        let files: Vec<PathBuf> = self.created_files.drain(..).collect();
+        if !files.is_empty() {
+            std::thread::sleep(std::time::Duration::from_millis(15));
+            for file in files {
+                if file.exists() {
+                    let _ = fs::remove_file(&file);
+                }
             }
+        }
+    }
+
+    pub fn kill_all_instant(&mut self) {
+        for mut p in self.processes.drain(..) {
+            let _ = p.child.kill();
+        }
+        let files: Vec<PathBuf> = self.created_files.drain(..).collect();
+        for file in files {
+            let _ = fs::remove_file(&file);
         }
     }
 }

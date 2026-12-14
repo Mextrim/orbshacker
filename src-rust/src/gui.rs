@@ -877,10 +877,13 @@ pub fn run_gui_app() {
                     window.set_maximized(!window.is_maximized());
                 }
                 AppEvent::Close => {
-                    let mut s = session.lock().unwrap();
-                    s.stop_farm();
-                    s.stop_badge_farm();
-                    *control_flow = ControlFlow::Exit;
+                    window.set_visible(false);
+                    #[cfg(windows)]
+                    release_single_instance_lock();
+                    if let Ok(mut s) = session.try_lock() {
+                        s.fast_shutdown();
+                    }
+                    std::process::exit(0);
                 }
                 AppEvent::Drag => {
                     let _ = window.drag_window();
@@ -912,10 +915,13 @@ pub fn run_gui_app() {
                 }
             },
             Event::WindowEvent { event: WindowEvent::CloseRequested, .. } => {
-                let mut s = session.lock().unwrap();
-                s.stop_farm();
-                s.stop_badge_farm();
-                *control_flow = ControlFlow::Exit;
+                window.set_visible(false);
+                #[cfg(windows)]
+                release_single_instance_lock();
+                if let Ok(mut s) = session.try_lock() {
+                    s.fast_shutdown();
+                }
+                std::process::exit(0);
             }
             _ => {}
         }

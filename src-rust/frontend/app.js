@@ -312,10 +312,11 @@
   });
 
   // ==========================================
-  // 3. TAB NAVIGATION
+  // 3. TAB NAVIGATION (0ms instant mousedown response)
   // ==========================================
   tabButtons.forEach((btn) => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('mousedown', (e) => {
+      if (e.button !== 0) return;
       const target = btn.getAttribute('data-tab');
       tabButtons.forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
@@ -332,10 +333,10 @@
     });
   });
 
-  // Window Controls
-  btnMinimize.addEventListener('click', () => window.orbshacker.minimize());
-  btnMaximize.addEventListener('click', () => window.orbshacker.maximize());
-  btnClose.addEventListener('click', () => window.orbshacker.close());
+  // Window Controls (0ms instant mousedown response)
+  btnMinimize.addEventListener('mousedown', (e) => { if (e.button === 0) { e.preventDefault(); window.orbshacker.minimize(); } });
+  btnMaximize.addEventListener('mousedown', (e) => { if (e.button === 0) { e.preventDefault(); window.orbshacker.maximize(); } });
+  btnClose.addEventListener('mousedown', (e) => { if (e.button === 0) { e.preventDefault(); window.orbshacker.close(); } });
 
   // Desktop Push Notifications
   function showDesktopNotification(title, message) {
@@ -481,12 +482,16 @@
     } catch (_) {}
   }
 
-  // Settings Handlers
-  btnSettings.addEventListener('click', () => {
+  // Settings Handlers (0ms instant mousedown response)
+  btnSettings.addEventListener('mousedown', (e) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
     modalSettings.classList.add('active');
   });
 
-  btnSettingsClose.addEventListener('click', () => {
+  btnSettingsClose.addEventListener('mousedown', (e) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
     modalSettings.classList.remove('active');
   });
 
@@ -632,7 +637,7 @@
     btnExportStats.addEventListener('click', async () => {
       const report = {
         app: 'ORBSHACKER',
-        version: 'v3.1.19',
+        version: 'v3.1.20',
         timestamp: new Date().toISOString(),
         active_quests_count: activeQuests.length,
         detectable_games_count: detectableGames.length,
@@ -750,10 +755,10 @@
         }
       } else {
         if (settingsUpdateStatus) {
-          settingsUpdateStatus.textContent = `У вас последняя версия (${info.currentVersion || 'v3.1.19'}) ✓`;
+          settingsUpdateStatus.textContent = `У вас последняя версия (${info.currentVersion || 'v3.1.20'}) ✓`;
         }
         if (isManual) {
-          addLog(`У вас установлена последняя актуальная версия (${info.currentVersion || 'v3.1.19'})!`, 'success');
+          addLog(`У вас установлена последняя актуальная версия (${info.currentVersion || 'v3.1.20'})!`, 'success');
         }
       }
     } catch (err) {
@@ -814,7 +819,7 @@
   function showUpdateModal(info) {
     if (!info || !modalUpdate) return;
     if (updateCurrentVer) updateCurrentVer.textContent = info.currentVersion ? `v${info.currentVersion.replace(/^v/, '')}` : 'v3.0.0';
-    if (updateNewVer) updateNewVer.textContent = info.latestVersion || 'v3.1.19';
+    if (updateNewVer) updateNewVer.textContent = info.latestVersion || 'v3.1.20';
     if (updateReleaseNotes) updateReleaseNotes.textContent = formatReleaseNotesRu(info.releaseNotes, info.latestVersion);
     if (updateProgressBox) updateProgressBox.style.display = 'none';
     if (btnStartDownloadUpdate) {

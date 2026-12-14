@@ -530,15 +530,14 @@ impl FarmSession {
     pub fn stop_farm(&mut self) {
         self.is_running.store(false, Ordering::SeqCst);
         self.app_presence.set_state(PresenceState::Idle);
-        if let Some(h) = self.ticker_handle.take() {
-            let _ = h.join();
-        }
+        // Detach ticker handle immediately (it checks is_running and exits cleanly on its own)
+        let _ = self.ticker_handle.take();
 
-        // Stop RPC
+        // Signal all RPC clients to stop without blocking UI
         {
             let mut list = self.rpc_clients.lock().unwrap();
             for mut client in list.drain(..) {
-                client.stop();
+                client.stop_nonblocking();
             }
         }
 
@@ -558,6 +557,36 @@ impl FarmSession {
 
         self.active_quests.lock().unwrap().clear();
         self.elapsed.store(0, Ordering::SeqCst);
+    }
+
+    /// Instant non-blocking cleanup for 0ms application exit
+    pub fn fast_shutdown(&mut self) {
+        self.is_running.store(false, Ordering::SeqCst);
+        self.badge_is_active.store(false, Ordering::SeqCst);
+        let _ = self.ticker_handle.take();
+        let _ = self.badge_ticker_handle.take();
+
+        if let Ok(mut list) = self.rpc_clients.try_lock() {
+            for mut c in list.drain(..) {
+                c.stop_nonblocking();
+            }
+        }
+        if let Ok(mut list) = self.badge_rpc_clients.try_lock() {
+            for mut c in list.drain(..) {
+                c.stop_nonblocking();
+            }
+        }
+        if let Ok(mut faker) = self.faker_mgr.try_lock() {
+            faker.kill_all_instant();
+        }
+        if let Ok(mut faker) = self.badge_faker_mgr.try_lock() {
+            faker.kill_all_instant();
+        }
+        if let Ok(mut manifests) = self.manifest_paths.try_lock() {
+            for p in manifests.drain(..) {
+                let _ = SteamHelper::remove_manifest_if_ours(&p);
+            }
+        }
     }
 
     pub fn get_status(&self) -> FarmStatus {
@@ -999,9 +1028,7 @@ impl FarmSession {
     pub fn stop_badge_farm(&mut self) {
         self.badge_is_active.store(false, Ordering::SeqCst);
         self.app_presence.set_state(PresenceState::Idle);
-        if let Some(h) = self.badge_ticker_handle.take() {
-            let _ = h.join();
-        }
+        let _ = self.badge_ticker_handle.take();
 
         {
             let mut faker = self.badge_faker_mgr.lock().unwrap();
@@ -1011,7 +1038,7 @@ impl FarmSession {
         {
             let mut list = self.badge_rpc_clients.lock().unwrap();
             for mut c in list.drain(..) {
-                c.stop();
+                c.stop_nonblocking();
             }
         }
 

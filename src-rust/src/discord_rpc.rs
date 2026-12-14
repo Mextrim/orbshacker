@@ -597,17 +597,15 @@ impl DiscordRpcClient {
         Ok(())
     }
 
-    pub fn stop(&mut self) {
+    pub fn stop_nonblocking(&mut self) {
         self.stop_signal.store(true, Ordering::SeqCst);
-        if let Some(h) = self.handle.take() {
-            let _ = h.join();
-        }
+        let _ = self.handle.take();
     }
 }
 
 impl Drop for DiscordRpcClient {
     fn drop(&mut self) {
-        self.stop();
+        self.stop_signal.store(true, Ordering::SeqCst);
     }
 }
 

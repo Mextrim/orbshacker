@@ -1046,11 +1046,8 @@
   user-select: none;
 }
 
-button, input, select, .btn, .tab-btn, .game-item-chip, .dropdown-item, .dropdown-btn, .quest-card, .preset-chip, .category-chip, .win-btn {
-  transition: background-color 0.1s ease-out,
-              border-color 0.1s ease-out,
-              color 0.1s ease-out,
-              transform 0.1s ease-out;
+button, input, select, .btn, .tab-btn, .game-item-chip, .dropdown-item, .dropdown-btn, .quest-card, .preset-chip, .category-chip, .win-btn, .btn-card, .btn-chip-launch, .btn-chip-hours, .telemetry-action-btn, .modal-overlay, .modal-content, .dropdown-menu {
+  transition: none !important;
 }
 
 /* Custom Scrollbars Default */
