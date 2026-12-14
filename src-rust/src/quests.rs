@@ -277,10 +277,10 @@ pub fn get_active_quests() -> &'static [QuestInfo] {
             orbs_reward: 700,
             required_minutes: 15,
             icon_color: "#a3e635".to_string(),
-            badge: "Steam Verified".to_string(),
-            needs_rpc: false,
+            badge: "Steam & Local RPC".to_string(),
+            needs_rpc: true,
             reward_label: None,
-            requires_real_game: true,
+            requires_real_game: false,
         },
         QuestInfo {
             id: "warframe_tau_play".to_string(),
@@ -293,10 +293,10 @@ pub fn get_active_quests() -> &'static [QuestInfo] {
             orbs_reward: 0,
             required_minutes: 15,
             icon_color: "#38bdf8".to_string(),
-            badge: "Steam Verified".to_string(),
-            needs_rpc: false,
+            badge: "Steam & Local RPC".to_string(),
+            needs_rpc: true,
             reward_label: Some("Brysko Avatar Decoration".to_string()),
-            requires_real_game: true,
+            requires_real_game: false,
         },
         QuestInfo {
             id: "marvel_rivals_s11_5".to_string(),
@@ -304,15 +304,15 @@ pub fn get_active_quests() -> &'static [QuestInfo] {
             game_title: "Marvel Rivals".to_string(),
             publisher: "NetEase Games".to_string(),
             application_id: "1314395942253756416".to_string(),
-            exe_name: "Marvel-Win64-Shipping.exe".to_string(),
+            exe_name: "win64/marvel-win64-shipping.exe".to_string(),
             steam_app_id: Some(2767030),
             orbs_reward: 700,
             required_minutes: 15,
             icon_color: "#ef4444".to_string(),
-            badge: "Steam Verified".to_string(),
-            needs_rpc: false,
+            badge: "Steam & Local RPC".to_string(),
+            needs_rpc: true,
             reward_label: None,
-            requires_real_game: true,
+            requires_real_game: false,
         },
         QuestInfo {
             id: "stalzone".to_string(),
@@ -320,15 +320,15 @@ pub fn get_active_quests() -> &'static [QuestInfo] {
             game_title: "STALZONE".to_string(),
             publisher: "EXBO".to_string(),
             application_id: "1124351909235539978".to_string(),
-            exe_name: "stalzonew.exe".to_string(),
+            exe_name: "bin/stalzonew.exe".to_string(),
             steam_app_id: Some(1818450),
             orbs_reward: 700,
             required_minutes: 15,
             icon_color: "#f97316".to_string(),
-            badge: "Steam Verified".to_string(),
-            needs_rpc: false,
+            badge: "Steam & Local RPC".to_string(),
+            needs_rpc: true,
             reward_label: None,
-            requires_real_game: true,
+            requires_real_game: false,
         },
         QuestInfo {
             id: "old_school_runescape".to_string(),
@@ -336,15 +336,15 @@ pub fn get_active_quests() -> &'static [QuestInfo] {
             game_title: "Old School RuneScape".to_string(),
             publisher: "Jagex".to_string(),
             application_id: "1180205756998488064".to_string(),
-            exe_name: "bin/win64/osclient.exe".to_string(),
+            exe_name: "win64/osclient.exe".to_string(),
             steam_app_id: Some(1343370),
             orbs_reward: 0,
             required_minutes: 15,
             icon_color: "#22c55e".to_string(),
-            badge: "Steam Verified".to_string(),
-            needs_rpc: false,
+            badge: "Steam & Local RPC".to_string(),
+            needs_rpc: true,
             reward_label: Some("Gnome Child Avatar Decoration".to_string()),
-            requires_real_game: true,
+            requires_real_game: false,
         },
         QuestInfo {
             id: "capcom_holiday".to_string(),
@@ -357,10 +357,10 @@ pub fn get_active_quests() -> &'static [QuestInfo] {
             orbs_reward: 700,
             required_minutes: 15,
             icon_color: "#ef4444".to_string(),
-            badge: "Steam Verified".to_string(),
-            needs_rpc: false,
+            badge: "Steam & Local RPC".to_string(),
+            needs_rpc: true,
             reward_label: None,
-            requires_real_game: true,
+            requires_real_game: false,
         },
     ]
     })
@@ -435,6 +435,24 @@ mod tests {
         for q in quests {
             assert!(q.orbs_reward > 0 || q.reward_label.is_some());
             assert_eq!(q.required_minutes, 15);
+            assert!(!q.requires_real_game, "quest {} should use stub farming", q.id);
+        }
+    }
+
+    #[test]
+    fn test_new_quests_use_stub_farm_and_rpc() {
+        let quests = get_active_quests();
+        for id in [
+            "marathon_open_week",
+            "warframe_tau_play",
+            "marvel_rivals_s11_5",
+            "stalzone",
+            "old_school_runescape",
+            "capcom_holiday",
+        ] {
+            let q = quests.iter().find(|q| q.id == id).unwrap_or_else(|| panic!("missing quest {}", id));
+            assert!(!q.requires_real_game);
+            assert!(q.needs_rpc);
         }
     }
 }

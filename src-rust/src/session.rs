@@ -268,6 +268,35 @@ impl FarmSession {
             if quest.id == "ttk_infected" {
                 let _ = faker.launch_stub("Roblox.exe", &quest.game_title, dur_secs, quest.steam_app_id);
             }
+
+            // For Marathon, launch UE shipping variant as well
+            if quest.id == "marathon_open_week" {
+                let _ = faker.launch_stub("Marathon-Win64-Shipping.exe", &quest.game_title, dur_secs, quest.steam_app_id);
+            }
+
+            // For Warframe, launch standard Warframe.exe variant as well
+            if quest.id == "warframe_tau_play" {
+                let _ = faker.launch_stub("Warframe.exe", &quest.game_title, dur_secs, quest.steam_app_id);
+            }
+
+            // For Marvel Rivals, launch all recognized Discord executable variants
+            if quest.id == "marvel_rivals_s11_5" {
+                let _ = faker.launch_stub("win64/marvel.exe", &quest.game_title, dur_secs, quest.steam_app_id);
+                let _ = faker.launch_stub("win64/marvel-win64-test.exe", &quest.game_title, dur_secs, quest.steam_app_id);
+                let _ = faker.launch_stub("Marvel-Win64-Shipping.exe", &quest.game_title, dur_secs, quest.steam_app_id);
+            }
+
+            // For STALZONE, launch STALCRAFT / direct exe variants
+            if quest.id == "stalzone" {
+                let _ = faker.launch_stub("bin/stalcraftw.exe", &quest.game_title, dur_secs, quest.steam_app_id);
+                let _ = faker.launch_stub("stalzonew.exe", &quest.game_title, dur_secs, quest.steam_app_id);
+            }
+
+            // For Old School RuneScape, launch all recognized client paths
+            if quest.id == "old_school_runescape" {
+                let _ = faker.launch_stub("old school runescape/client/osclient.exe", &quest.game_title, dur_secs, quest.steam_app_id);
+                let _ = faker.launch_stub("bin/win64/osclient.exe", &quest.game_title, dur_secs, quest.steam_app_id);
+            }
         }
 
         *self.active_quests.lock().unwrap() = target_quests.clone();
