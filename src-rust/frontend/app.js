@@ -434,7 +434,7 @@
 
   // Telemetry Logging
     function addLog(message, level = 'info') {
-    if (telemetryLogs && telemetryLogs.children.length > 200) {
+    if (telemetryLogs && telemetryLogs.children.length > 120) {
       telemetryLogs.removeChild(telemetryLogs.firstChild);
     }
     const entry = document.createElement('div');
@@ -449,23 +449,31 @@
     telemetryLogs.innerHTML = '';
   });
 
-  // Discord Status Polling
+  // Discord Status Polling (cached DOM refs + skip redundant DOM writes)
+  const discordStatusDotEl = document.querySelector('.status-dot');
+  const discordStatusTextEl = document.getElementById('discordStatusText');
+  let lastDiscordUiKey = null;
+
   async function checkDiscordStatus() {
     if (document.hidden) return;
     try {
       const res = await window.orbshacker.call('check_discord_status');
-      const dot = document.querySelector('.status-dot');
-      const text = document.getElementById('discordStatusText');
-      const dict = I18N[currentLang] || {};
       const isConnected = !!(res && res.connected);
-      if (isConnected) {
-        dot.style.background = 'var(--accent-green)';
-        dot.style.boxShadow = '0 0 6px var(--accent-green)';
-        text.textContent = dict.status_connected || 'Discord подключён';
-      } else {
-        dot.style.background = 'var(--accent-orange)';
-        dot.style.boxShadow = '0 0 6px var(--accent-orange)';
-        text.textContent = dict.status_disconnected || 'Discord не запущен';
+      const stateKey = `${isConnected}|${currentLang}|${rpcBroadcastEnabled}`;
+      if (stateKey === lastDiscordUiKey) return;
+      lastDiscordUiKey = stateKey;
+
+      const dict = I18N[currentLang] || {};
+      if (discordStatusDotEl && discordStatusTextEl) {
+        if (isConnected) {
+          discordStatusDotEl.style.background = 'var(--accent-green)';
+          discordStatusDotEl.style.boxShadow = '0 0 6px var(--accent-green)';
+          discordStatusTextEl.textContent = dict.status_connected || 'Discord подключён';
+        } else {
+          discordStatusDotEl.style.background = 'var(--accent-orange)';
+          discordStatusDotEl.style.boxShadow = '0 0 6px var(--accent-orange)';
+          discordStatusTextEl.textContent = dict.status_disconnected || 'Discord не запущен';
+        }
       }
       if (typeof updateRpcBadgeUI === 'function') {
         updateRpcBadgeUI(rpcBroadcastEnabled, isConnected);
@@ -624,7 +632,7 @@
     btnExportStats.addEventListener('click', async () => {
       const report = {
         app: 'ORBSHACKER',
-        version: 'v3.1.18',
+        version: 'v3.1.19',
         timestamp: new Date().toISOString(),
         active_quests_count: activeQuests.length,
         detectable_games_count: detectableGames.length,
@@ -742,10 +750,10 @@
         }
       } else {
         if (settingsUpdateStatus) {
-          settingsUpdateStatus.textContent = `У вас последняя версия (${info.currentVersion || 'v3.1.18'}) ✓`;
+          settingsUpdateStatus.textContent = `У вас последняя версия (${info.currentVersion || 'v3.1.19'}) ✓`;
         }
         if (isManual) {
-          addLog(`У вас установлена последняя актуальная версия (${info.currentVersion || 'v3.1.18'})!`, 'success');
+          addLog(`У вас установлена последняя актуальная версия (${info.currentVersion || 'v3.1.19'})!`, 'success');
         }
       }
     } catch (err) {
@@ -806,7 +814,7 @@
   function showUpdateModal(info) {
     if (!info || !modalUpdate) return;
     if (updateCurrentVer) updateCurrentVer.textContent = info.currentVersion ? `v${info.currentVersion.replace(/^v/, '')}` : 'v3.0.0';
-    if (updateNewVer) updateNewVer.textContent = info.latestVersion || 'v3.1.18';
+    if (updateNewVer) updateNewVer.textContent = info.latestVersion || 'v3.1.19';
     if (updateReleaseNotes) updateReleaseNotes.textContent = formatReleaseNotesRu(info.releaseNotes, info.latestVersion);
     if (updateProgressBox) updateProgressBox.style.display = 'none';
     if (btnStartDownloadUpdate) {
@@ -1350,7 +1358,7 @@
       searchDebounceTimer = setTimeout(() => {
         badgesTabRendered = true;
         renderDetectableGames(val);
-      }, 90);
+      }, 45);
     });
   }
 

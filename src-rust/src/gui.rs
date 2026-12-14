@@ -655,19 +655,25 @@ pub fn run_gui_app() {
                     let method = parsed.get("method").and_then(|v| v.as_str()).unwrap_or("");
                     let params = parsed.get("params").cloned().unwrap_or(serde_json::Value::Null);
 
-                    let session_clone = session_for_ipc.clone();
-                    let cb_clone = cb_for_ipc.clone();
-                    let proxy_clone = proxy_for_ipc.clone();
-                    let method_owned = method.to_string();
+                    let is_fast_inline = matches!(
+                        method,
+                        "get_quests"
+                            | "get_detectable_games"
+                            | "get_badge_tiers"
+                            | "get_status"
+                            | "get_badge_status"
+                            | "get_app_presence_status"
+                            | "set_app_presence_enabled"
+                            | "set_meme_rpc_config"
+                    );
 
-                    thread::spawn(move || {
+                    if is_fast_inline {
                         let (res, err) = crate::rpc::dispatch_rpc_call(
-                            &method_owned,
+                            method,
                             &params,
-                            &session_clone,
-                            cb_clone,
+                            &session_for_ipc,
+                            cb_for_ipc.clone(),
                         );
-
                         let script = match (res, err) {
                             (Some(r), _) => format!("window.__orbshacker_dispatch_response({}, {}, null);", id, r),
                             (None, Some(e)) => {
@@ -675,8 +681,31 @@ pub fn run_gui_app() {
                             }
                             (None, None) => format!("window.__orbshacker_dispatch_response({}, null, null);", id),
                         };
-                        let _ = proxy_clone.send_event(AppEvent::EvalScript(script));
-                    });
+                        let _ = proxy_for_ipc.send_event(AppEvent::EvalScript(script));
+                    } else {
+                        let session_clone = session_for_ipc.clone();
+                        let cb_clone = cb_for_ipc.clone();
+                        let proxy_clone = proxy_for_ipc.clone();
+                        let method_owned = method.to_string();
+
+                        thread::spawn(move || {
+                            let (res, err) = crate::rpc::dispatch_rpc_call(
+                                &method_owned,
+                                &params,
+                                &session_clone,
+                                cb_clone,
+                            );
+
+                            let script = match (res, err) {
+                                (Some(r), _) => format!("window.__orbshacker_dispatch_response({}, {}, null);", id, r),
+                                (None, Some(e)) => {
+                                    format!("window.__orbshacker_dispatch_response({}, null, {});", id, serde_json::to_string(&e).unwrap())
+                                }
+                                (None, None) => format!("window.__orbshacker_dispatch_response({}, null, null);", id),
+                            };
+                            let _ = proxy_clone.send_event(AppEvent::EvalScript(script));
+                        });
+                    }
                 }
                 "window" => {
                     let action = parsed.get("action").and_then(|v| v.as_str()).unwrap_or("");

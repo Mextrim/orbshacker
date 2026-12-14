@@ -1,6 +1,6 @@
 [package]
 name = "orbshacker"
-version = "3.1.18"
+version = "3.1.19"
 edition = "2021"
 authors = ["Mextrim"]
 description = "100% Native Rust Discord Quests & Game Activity Companion"
@@ -18,7 +18,7 @@ zip = { version = "2.2", default-features = false, features = ["deflate"] }
 
 [profile.release]
 opt-level = 3
-lto = "thin"
+lto = "fat"
 codegen-units = 1
-panic = "unwind"
+panic = "abort"
 strip = true

@@ -1046,12 +1046,11 @@
   user-select: none;
 }
 
-button, input, select, .btn, .tab-btn, .game-item-chip, .dropdown-item, .dropdown-btn, .quest-card, .preset-chip, .category-chip, .win-btn, .stat-item, .hero-card, .telemetry-card, .badge-feature-card {
-  transition: background-color 0.18s cubic-bezier(0.4, 0, 0.2, 1),
-              border-color 0.18s cubic-bezier(0.4, 0, 0.2, 1),
-              color 0.15s ease,
-              box-shadow 0.18s ease,
-              transform 0.15s ease;
+button, input, select, .btn, .tab-btn, .game-item-chip, .dropdown-item, .dropdown-btn, .quest-card, .preset-chip, .category-chip, .win-btn {
+  transition: background-color 0.1s ease-out,
+              border-color 0.1s ease-out,
+              color 0.1s ease-out,
+              transform 0.1s ease-out;
 }
 
 /* Custom Scrollbars Default */
