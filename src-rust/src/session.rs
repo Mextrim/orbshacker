@@ -297,6 +297,28 @@ impl FarmSession {
                 let _ = faker.launch_stub("old school runescape/client/osclient.exe", &quest.game_title, dur_secs, quest.steam_app_id);
                 let _ = faker.launch_stub("bin/win64/osclient.exe", &quest.game_title, dur_secs, quest.steam_app_id);
             }
+
+            // For Silver Palace, launch all recognized executable variants
+            if quest.id == "silver_palace" {
+                let _ = faker.launch_stub("silver palace.exe", &quest.game_title, dur_secs, quest.steam_app_id);
+                let _ = faker.launch_stub("silverpalace.exe", &quest.game_title, dur_secs, quest.steam_app_id);
+            }
+
+            // For Path of Exile 2, launch all recognized Steam & standalone paths
+            if quest.id == "path_of_exile_2" {
+                let _ = faker.launch_stub("path of exile 2/pathofexile_x64.exe", &quest.game_title, dur_secs, quest.steam_app_id);
+                let _ = faker.launch_stub("path of exile 2/pathofexile.exe", &quest.game_title, dur_secs, quest.steam_app_id);
+            }
+
+            // For ARK: Survival Ascended, launch non-BattlEye executable variant as well
+            if quest.id == "ark_survival_ascended" {
+                let _ = faker.launch_stub("win64/ArkAscended.exe", &quest.game_title, dur_secs, quest.steam_app_id);
+            }
+
+            // For EXODUS Demo, launch direct exodus.exe variant as well
+            if quest.id == "exodus_demo" {
+                let _ = faker.launch_stub("exodus.exe", &quest.game_title, dur_secs, quest.steam_app_id);
+            }
         }
 
         *self.active_quests.lock().unwrap() = target_quests.clone();
