@@ -186,11 +186,12 @@ pub fn dispatch_rpc_call(
         "start_badge_hours" => {
             let game = params.get("game_id").and_then(|v| v.as_str()).unwrap_or("cs2");
             let game_name = params.get("game_name").and_then(|v| v.as_str());
-            let hours = params.get("hours").and_then(|v| v.as_u64()).unwrap_or(1) as u32;
+            let steam_app_id = params.get("steam_app_id").and_then(|v| v.as_u64());
+            let hours = params.get("hours").and_then(|v| v.as_u64()).unwrap_or(1).min(u32::MAX as u64) as u32;
             let is_infinite = params.get("is_infinite").and_then(|v| v.as_bool()).unwrap_or(false);
 
             let mut s = session.lock().unwrap();
-            match s.start_hours_farm(game, game_name, hours, is_infinite, event_callback) {
+            match s.start_hours_farm(game, game_name, steam_app_id, hours, is_infinite, event_callback) {
                 Ok(name) => res = Some(serde_json::json!({ "started": true, "game_name": name })),
                 Err(e) => err = Some(e),
             }
@@ -218,11 +219,15 @@ pub fn dispatch_rpc_call(
 
         // --- Custom Discord Rich Presence (RPC) ---
         "set_discord_rpc" => {
-            let data: crate::discord_rpc::CustomPresenceData = serde_json::from_value(params.clone()).unwrap_or_default();
-            let mut s = session.lock().unwrap();
-            match s.set_custom_rpc(data) {
-                Ok(_) => res = Some(serde_json::json!({ "success": true })),
-                Err(e) => err = Some(e),
+            match serde_json::from_value::<crate::discord_rpc::CustomPresenceData>(params.clone()) {
+                Ok(data) => {
+                    let mut s = session.lock().unwrap();
+                    match s.set_custom_rpc(data) {
+                        Ok(_) => res = Some(serde_json::json!({ "success": true })),
+                        Err(e) => err = Some(e),
+                    }
+                }
+                Err(e) => err = Some(format!("Invalid RPC config: {}", e)),
             }
         }
         "stop_discord_rpc" => {
@@ -251,10 +256,14 @@ pub fn dispatch_rpc_call(
         }
 
         "set_app_presence_meme_config" => {
-            let config: crate::discord_rpc::PresenceMemeConfig = serde_json::from_value(params.clone()).unwrap_or_default();
-            let s = session.lock().unwrap();
-            s.set_presence_meme_config(config);
-            res = Some(serde_json::json!({ "success": true }));
+            match serde_json::from_value::<crate::discord_rpc::PresenceMemeConfig>(params.clone()) {
+                Ok(config) => {
+                    let s = session.lock().unwrap();
+                    s.set_presence_meme_config(config);
+                    res = Some(serde_json::json!({ "success": true }));
+                }
+                Err(e) => err = Some(format!("Invalid meme RPC config: {}", e)),
+            }
         }
         "get_app_presence_meme_config" => {
             let s = session.lock().unwrap();

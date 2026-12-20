@@ -71,10 +71,15 @@ impl SteamHelper {
     fn find_steam_path_impl() -> Option<PathBuf> {
         #[cfg(windows)]
         {
-            // 1. Try registry query
-            let output = Command::new("reg")
-                .args(["query", r"HKCU\Software\Valve\Steam", "/v", "SteamPath"])
-                .output();
+            // 1. Try registry query (hidden window to prevent console flash)
+            let mut cmd = Command::new("reg");
+            cmd.args(["query", r"HKCU\Software\Valve\Steam", "/v", "SteamPath"]);
+            #[cfg(windows)]
+            {
+                use std::os::windows::process::CommandExt;
+                cmd.creation_flags(0x08000000);
+            }
+            let output = cmd.output();
 
             if let Ok(out) = output {
                 if out.status.success() {
@@ -138,18 +143,15 @@ impl SteamHelper {
         let manifest_path = steamapps.join(format!("appmanifest_{}.acf", app_id));
         if manifest_path.exists() {
             if let Ok(content) = fs::read_to_string(&manifest_path) {
-                // If the game is already genuinely installed with StateFlags 4 and no errors, keep it
-                if content.contains("\"StateFlags\"\t\t\"4\"")
-                    && !content.contains("orbshacker")
-                    && content.contains("\"UpdateResult\"\t\t\"0\"")
-                {
+                // Never overwrite a genuinely installed Steam game manifest (without our marker)
+                if !content.contains("orbshacker") {
                     return Ok(manifest_path);
                 }
             }
         }
 
         let clean_name = game_name
-            .replace(['"', '\\', '/', '\0', '\r', '\n'], "");
+            .replace([':', '*', '?', '"', '<', '>', '|', '\\', '/', '\0', '\r', '\n'], "");
         let acf_content = format!(
             r#""AppState"
 {{

@@ -3448,3 +3448,325 @@ body.mini-mode .mini-widget-view {
 .quest-card {
   contain: layout style;
 }
+
+/* ====================================================
+   THEME ENGINE OVERHAUL v4.0 — PALETTES, MESH & SWATCH MENU
+   ==================================================== */
+
+/* Secondary accents & ambient mesh backdrops per theme */
+:root, [data-theme="cyber"] {
+  --accent-secondary: #a855f7;
+  --mesh-bg:
+    radial-gradient(ellipse 65% 45% at 12% 0%, rgba(0, 242, 254, 0.14), transparent 65%),
+    radial-gradient(ellipse 55% 45% at 88% 8%, rgba(168, 85, 247, 0.14), transparent 65%),
+    radial-gradient(ellipse 50% 40% at 50% 100%, rgba(56, 189, 248, 0.08), transparent 70%);
+}
+[data-theme="nitro"] {
+  --accent-secondary: #eb459e;
+  --mesh-bg:
+    radial-gradient(ellipse 60% 45% at 15% 0%, rgba(88, 101, 242, 0.22), transparent 65%),
+    radial-gradient(ellipse 55% 45% at 88% 10%, rgba(235, 69, 158, 0.15), transparent 65%);
+}
+[data-theme="oled"] {
+  --accent-secondary: #22c55e;
+  --mesh-bg:
+    radial-gradient(ellipse 55% 35% at 50% 0%, rgba(56, 189, 248, 0.09), transparent 70%);
+}
+[data-theme="synth"] {
+  --accent-secondary: #00f2fe;
+  --mesh-bg:
+    radial-gradient(ellipse 65% 50% at 15% 5%, rgba(255, 42, 133, 0.22), transparent 65%),
+    radial-gradient(ellipse 60% 45% at 85% 0%, rgba(0, 242, 254, 0.16), transparent 65%),
+    radial-gradient(ellipse 60% 40% at 50% 100%, rgba(255, 184, 0, 0.09), transparent 70%);
+}
+[data-theme="matrix"] {
+  --accent-secondary: #10b981;
+  --mesh-bg:
+    radial-gradient(ellipse 65% 45% at 20% 0%, rgba(0, 255, 102, 0.12), transparent 65%),
+    radial-gradient(ellipse 50% 40% at 85% 95%, rgba(16, 185, 129, 0.10), transparent 70%);
+}
+[data-theme="crimson"] {
+  --accent-secondary: #fb923c;
+  --mesh-bg:
+    radial-gradient(ellipse 65% 45% at 15% 0%, rgba(244, 63, 94, 0.20), transparent 65%),
+    radial-gradient(ellipse 55% 45% at 88% 12%, rgba(251, 146, 60, 0.12), transparent 65%);
+}
+[data-theme="aurora"] {
+  --accent-secondary: #22d3ee;
+  --mesh-bg:
+    radial-gradient(ellipse 70% 45% at 18% 0%, rgba(0, 255, 163, 0.18), transparent 65%),
+    radial-gradient(ellipse 60% 45% at 85% 5%, rgba(34, 211, 238, 0.16), transparent 65%),
+    radial-gradient(ellipse 50% 40% at 55% 100%, rgba(139, 92, 246, 0.10), transparent 70%);
+}
+[data-theme="amethyst"] {
+  --accent-secondary: #60a5fa;
+  --mesh-bg:
+    radial-gradient(ellipse 65% 45% at 15% 0%, rgba(192, 132, 252, 0.22), transparent 65%),
+    radial-gradient(ellipse 55% 45% at 88% 8%, rgba(96, 165, 250, 0.14), transparent 65%);
+}
+[data-theme="solar"] {
+  --accent-secondary: #f97316;
+  --mesh-bg:
+    radial-gradient(ellipse 65% 45% at 18% 0%, rgba(251, 191, 36, 0.20), transparent 65%),
+    radial-gradient(ellipse 55% 45% at 85% 10%, rgba(249, 115, 22, 0.14), transparent 65%);
+}
+[data-theme="tokyo"] {
+  --accent-secondary: #00f0ff;
+  --mesh-bg:
+    radial-gradient(ellipse 60% 45% at 12% 0%, rgba(255, 0, 127, 0.20), transparent 65%),
+    radial-gradient(ellipse 60% 45% at 90% 5%, rgba(0, 240, 255, 0.16), transparent 65%);
+}
+[data-theme="discord"] {
+  --accent-secondary: #23a55a;
+  --mesh-bg:
+    radial-gradient(ellipse 60% 40% at 15% 0%, rgba(88, 101, 242, 0.14), transparent 65%),
+    radial-gradient(ellipse 50% 40% at 88% 10%, rgba(35, 165, 90, 0.08), transparent 65%);
+}
+[data-theme="liquid"] {
+  --accent-secondary: #d946ef;
+  --mesh-bg:
+    radial-gradient(ellipse 65% 50% at 12% 0%, rgba(0, 240, 255, 0.18), transparent 62%),
+    radial-gradient(ellipse 58% 48% at 88% 8%, rgba(217, 70, 239, 0.18), transparent 62%),
+    radial-gradient(ellipse 50% 40% at 50% 100%, rgba(96, 165, 250, 0.12), transparent 68%);
+}
+[data-theme="material"] {
+  --accent-secondary: #03dac6;
+  --mesh-bg:
+    radial-gradient(ellipse 65% 45% at 15% 0%, rgba(187, 134, 252, 0.20), transparent 65%),
+    radial-gradient(ellipse 55% 45% at 88% 12%, rgba(3, 218, 198, 0.12), transparent 65%);
+}
+[data-theme="slate"] {
+  --accent-secondary: #8b5cf6;
+  --mesh-bg:
+    radial-gradient(ellipse 60% 45% at 15% 0%, rgba(6, 182, 212, 0.14), transparent 65%),
+    radial-gradient(ellipse 55% 45% at 88% 8%, rgba(139, 92, 246, 0.12), transparent 65%);
+}
+[data-theme="flat"] {
+  --accent-secondary: #10b981;
+  --mesh-bg:
+    radial-gradient(ellipse 55% 40% at 15% 0%, rgba(99, 102, 241, 0.12), transparent 65%);
+}
+[data-theme="bootstrap"] {
+  --accent-secondary: #0dcaf0;
+  --mesh-bg:
+    radial-gradient(ellipse 60% 40% at 15% 0%, rgba(13, 110, 253, 0.16), transparent 65%),
+    radial-gradient(ellipse 50% 40% at 88% 10%, rgba(13, 202, 240, 0.10), transparent 65%);
+}
+
+/* Apply ambient mesh canvas smoothly across themed dark modes */
+html:not([data-theme="win98"]):not([data-theme="winxp"]):not([data-theme="msdos"]) body {
+  background-image: var(--mesh-bg, none);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+/* Overhauled Theme Dropdown with Color Swatches & Group Labels */
+.theme-dropdown-menu {
+  min-width: 238px !important;
+  max-height: 440px !important;
+  padding: 8px !important;
+  border-radius: 14px !important;
+  gap: 2px !important;
+  border: 1px solid var(--border-color) !important;
+  box-shadow:
+    0 20px 48px rgba(0, 0, 0, 0.58),
+    0 0 0 1px rgba(255, 255, 255, 0.05) inset,
+    0 0 24px -6px var(--border-glow) !important;
+  backdrop-filter: blur(22px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+}
+
+.dropdown-group-label {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  padding: 8px 10px 4px;
+  user-select: none;
+}
+
+.dropdown-group-label:first-child {
+  padding-top: 4px;
+}
+
+.theme-dropdown-menu .dropdown-item {
+  display: grid;
+  grid-template-columns: 22px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  transition: background 0.14s ease, color 0.14s ease, transform 0.14s ease;
+}
+
+.theme-dropdown-menu .dropdown-item:hover {
+  background: color-mix(in srgb, var(--accent-primary) 13%, transparent);
+  color: var(--text-main);
+  transform: translateX(2px);
+}
+
+.theme-dropdown-menu .dropdown-item.selected {
+  background: color-mix(in srgb, var(--accent-primary) 18%, transparent);
+  color: var(--accent-primary);
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-primary) 38%, transparent);
+}
+
+.theme-swatch {
+  width: 22px;
+  height: 14px;
+  border-radius: 5px;
+  background: linear-gradient(135deg, var(--sw1) 0%, var(--sw2) 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.25),
+    0 2px 6px rgba(0, 0, 0, 0.35);
+  position: relative;
+  flex-shrink: 0;
+}
+
+.theme-swatch::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  right: 11px;
+  border-radius: 3px;
+  background: var(--sw-bg);
+  opacity: 0.78;
+}
+
+.theme-item-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Fix chevron rotation when .custom-dropdown has .open */
+.custom-dropdown.open .dropdown-chevron {
+  transform: rotate(180deg);
+}
+
+.dropdown-chevron {
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Polished Quest & Hero Cards across all dark/modern themes */
+html:not([data-theme="win98"]):not([data-theme="winxp"]):not([data-theme="msdos"]) .hero-card {
+  background:
+    linear-gradient(145deg, color-mix(in srgb, var(--accent-primary) 7%, transparent), transparent 45%),
+    linear-gradient(315deg, color-mix(in srgb, var(--accent-secondary, var(--accent-purple)) 7%, transparent), transparent 45%),
+    var(--bg-card);
+  border: 1px solid color-mix(in srgb, var(--accent-primary) 18%, var(--border-color));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 12px 32px rgba(0, 0, 0, 0.35);
+}
+
+html:not([data-theme="win98"]):not([data-theme="winxp"]):not([data-theme="msdos"]) .quest-card {
+  border-radius: 13px;
+  border: 1px solid var(--border-color);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+}
+
+html:not([data-theme="win98"]):not([data-theme="winxp"]):not([data-theme="msdos"]) .quest-card:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--accent-primary) 48%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    0 10px 26px rgba(0, 0, 0, 0.35),
+    0 0 18px -6px var(--accent-primary-glow);
+}
+
+/* Vibrant gradient progress bar matching each theme's primary + secondary accents */
+html:not([data-theme="win98"]):not([data-theme="winxp"]):not([data-theme="msdos"]) .progress-bar-fill,
+html:not([data-theme="win98"]):not([data-theme="winxp"]):not([data-theme="msdos"]) .progress-fill {
+  background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary, var(--accent-purple)));
+  box-shadow: 0 0 14px var(--accent-primary-glow);
+}
+
+/* Crisp contrast for badge pills on cards (Direct Process, Steam & Local RPC, etc.) */
+.quest-card .badge {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--text-main);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.quest-card .badge-rpc {
+  background: color-mix(in srgb, var(--accent-green) 16%, transparent);
+  border-color: color-mix(in srgb, var(--accent-green) 42%, transparent);
+  color: var(--accent-green);
+}
+
+.quest-card .badge-steam {
+  background: color-mix(in srgb, var(--accent-blue) 16%, transparent);
+  border-color: color-mix(in srgb, var(--accent-blue) 42%, transparent);
+  color: var(--accent-blue);
+}
+
+/* Refined macOS Big Sur light theme legibility & frosted feel */
+[data-theme="macos"] .theme-dropdown-menu {
+  background: rgba(248, 250, 252, 0.88) !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.18), 0 0 0 1px rgba(255, 255, 255, 0.8) inset !important;
+}
+
+[data-theme="macos"] .theme-dropdown-menu .dropdown-item {
+  color: #334155;
+}
+
+[data-theme="macos"] .theme-dropdown-menu .dropdown-item:hover {
+  background: rgba(0, 122, 255, 0.1);
+  color: #0f172a;
+}
+
+[data-theme="macos"] .theme-dropdown-menu .dropdown-item.selected {
+  background: rgba(0, 122, 255, 0.15);
+  color: #0066dd;
+}
+
+[data-theme="macos"] .quest-card .badge {
+  background: rgba(15, 23, 42, 0.06);
+  border-color: rgba(15, 23, 42, 0.12);
+  color: #1e293b;
+}
+
+/* Authentic slim scrollbars matching active theme */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--text-dim) 45%, transparent);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--accent-primary) 65%, transparent);
+}
+
+/* Clean Windows 98 / WinXP / MS-DOS swatch borders */
+[data-theme="win98"] .theme-swatch,
+[data-theme="winxp"] .theme-swatch,
+[data-theme="msdos"] .theme-swatch {
+  border-radius: 0;
+  box-shadow: none;
+  border: 1px solid currentColor;
+}
+[data-theme="win98"] .dropdown-group-label,
+[data-theme="winxp"] .dropdown-group-label,
+[data-theme="msdos"] .dropdown-group-label {
+  color: var(--text-main);
+  opacity: 0.7;
+}

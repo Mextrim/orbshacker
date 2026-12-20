@@ -75,15 +75,25 @@ impl GameProcessManager {
             .filter(|p| !p.is_empty() && *p != "." && *p != "..")
             .collect();
 
-        let mut target_exe = base_dir;
+        let mut target_exe = base_dir.clone();
         for (idx, part) in parts.iter().enumerate() {
             let mut safe_part = part.replace([':', '*', '?', '"', '<', '>', '|', '\0'], "");
-            if idx == parts.len() - 1 && !safe_part.to_lowercase().ends_with(".exe") {
+            if idx == parts.len() - 1 && !safe_part.to_lowercase().ends_with(".exe") && !safe_part.is_empty() {
                 safe_part.push_str(".exe");
             }
             if !safe_part.is_empty() {
                 target_exe.push(safe_part);
             }
+        }
+
+        // Reject empty/invalid executable names (prevents trying to execute base_dir)
+        let has_valid_exe = target_exe != base_dir
+            && target_exe
+                .file_stem()
+                .map(|s| !s.to_string_lossy().trim().is_empty())
+                .unwrap_or(false);
+        if !has_valid_exe {
+            return Err(format!("Invalid executable name: '{}'", exe_name));
         }
 
         if let Some(parent) = target_exe.parent() {
@@ -160,8 +170,12 @@ impl GameProcessManager {
     }
 
     pub fn kill_all_instant(&mut self) {
-        for mut p in self.processes.drain(..) {
+        let mut procs: Vec<LaunchedProcess> = self.processes.drain(..).collect();
+        for p in &mut procs {
             let _ = p.child.kill();
+        }
+        for mut p in procs {
+            let _ = p.child.wait();
         }
         let files: Vec<PathBuf> = self.created_files.drain(..).collect();
         for file in files {

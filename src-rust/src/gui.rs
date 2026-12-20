@@ -156,7 +156,7 @@ const BRIDGE_JS: &str = r#"
     const titlebar = document.querySelector('.titlebar');
     if (titlebar) {
       titlebar.addEventListener('mousedown', (e) => {
-        if (e.target.closest('button') || e.target.closest('.dropdown') || e.target.closest('input') || e.target.closest('select')) {
+        if (e.target.closest('button') || e.target.closest('.custom-dropdown') || e.target.closest('.dropdown') || e.target.closest('input') || e.target.closest('select')) {
           return;
         }
         if (e.button === 0) {
@@ -221,11 +221,18 @@ fn release_single_instance_lock() {
 
 fn cleanup_old_update_binary() {
     if let Ok(exe_path) = std::env::current_exe() {
-        if let Some(dir) = exe_path.parent() {
+        if let (Some(dir), Some(fname)) = (exe_path.parent(), exe_path.file_name()) {
+            let base = fname.to_string_lossy().to_lowercase();
+            let old_prefix = format!("{}.old", base);
+            let new_prefix = format!("{}.new", base);
             if let Ok(entries) = std::fs::read_dir(dir) {
                 for entry in entries.flatten() {
                     let name = entry.file_name().to_string_lossy().to_lowercase();
-                    if name.starts_with("orbshacker.exe.old") || name.starts_with("orbshacker.exe.new") {
+                    if name.starts_with(&old_prefix)
+                        || name.starts_with(&new_prefix)
+                        || name.starts_with("orbshacker.exe.old")
+                        || name.starts_with("orbshacker.exe.new")
+                    {
                         let _ = std::fs::remove_file(entry.path());
                     }
                 }
@@ -663,8 +670,7 @@ pub fn run_gui_app() {
                             | "get_status"
                             | "get_badge_status"
                             | "get_app_presence_status"
-                            | "set_app_presence_enabled"
-                            | "set_meme_rpc_config"
+                            | "set_app_presence_meme_config"
                     );
 
                     if is_fast_inline {

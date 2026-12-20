@@ -749,7 +749,7 @@ impl FarmSession {
                 {
                     let mut faker = faker_mgr_arc.lock().unwrap();
                     for game in batch_games {
-                        let _ = faker.launch_stub(&game.exe_name, &game.name, dur_per_game + 10, game.steam_app_id);
+                        let _ = faker.launch_stub(&game.exe_name, &game.name, dur_per_game.saturating_add(10), game.steam_app_id);
                     }
                 }
 
@@ -791,7 +791,7 @@ impl FarmSession {
                     faker.stop_all();
                 }
                 for m in manifests {
-                    let _ = std::fs::remove_file(m);
+                    let _ = SteamHelper::remove_manifest_if_ours(&m);
                 }
 
                 cb(
@@ -871,10 +871,17 @@ impl FarmSession {
             None
         };
 
-        // 2. Spawn stub
+        // 2. Spawn stub (before setting active flags so errors never corrupt state)
         {
             let mut faker = faker_mgr_arc.lock().unwrap();
-            faker.launch_stub(&game.exe_name, &game.name, dur + 5, game.steam_app_id)?;
+            if let Err(e) = faker.launch_stub(&game.exe_name, &game.name, dur.saturating_add(5), game.steam_app_id) {
+                if let Some(ref m) = steam_manifest {
+                    let _ = SteamHelper::remove_manifest_if_ours(m);
+                }
+                self.badge_is_active.store(false, Ordering::SeqCst);
+                self.app_presence.set_state(PresenceState::Idle);
+                return Err(e);
+            }
         }
 
         let g_name = game_name.clone();
@@ -915,7 +922,7 @@ impl FarmSession {
                 faker.stop_all();
             }
             if let Some(ref m) = steam_manifest {
-                let _ = std::fs::remove_file(m);
+                let _ = SteamHelper::remove_manifest_if_ours(m);
             }
 
             if is_active_flag.load(Ordering::SeqCst) {
@@ -952,6 +959,7 @@ impl FarmSession {
         &mut self,
         game_id_or_exe: &str,
         game_name_override: Option<&str>,
+        steam_app_id_override: Option<u64>,
         target_hours: u32,
         is_infinite: bool,
         event_callback: EventCallback,
@@ -961,21 +969,30 @@ impl FarmSession {
         // Find game from catalog or create custom
         let catalog = get_detectable_games_catalog();
         let (name, exe, steam_id) = if let Some(g) = catalog.iter().find(|g| g.id == game_id_or_exe || g.exe_name.eq_ignore_ascii_case(game_id_or_exe)) {
-            (g.name.clone(), g.exe_name.clone(), g.steam_app_id)
+            let n = game_name_override.filter(|s| !s.trim().is_empty()).map(|s| s.to_string()).unwrap_or_else(|| g.name.clone());
+            (n, g.exe_name.clone(), steam_app_id_override.or(g.steam_app_id))
         } else {
-            let n = game_name_override.unwrap_or(game_id_or_exe).to_string();
+            let n = game_name_override.filter(|s| !s.trim().is_empty()).unwrap_or(game_id_or_exe).to_string();
             let mut e = game_id_or_exe.to_string();
-            if !e.ends_with(".exe") {
+            if !e.to_lowercase().ends_with(".exe") {
                 e.push_str(".exe");
             }
-            (n, e, None)
+            (n, e, steam_app_id_override)
         };
 
-        let target_secs = if is_infinite {
+        let effective_infinite = is_infinite || target_hours == 0;
+        let target_secs = if effective_infinite {
             u64::MAX
         } else {
-            (target_hours as u64) * 3600
+            (target_hours as u64).saturating_mul(3600)
         };
+
+        // Spawn game stub first so launch failures don't leave badge_is_active stuck true
+        let run_dur = if effective_infinite { 86400 * 30 } else { target_secs.saturating_add(60) };
+        {
+            let mut faker = self.badge_faker_mgr.lock().unwrap();
+            faker.launch_stub(&exe, &name, run_dur, steam_id)?;
+        }
 
         self.badge_is_active.store(true, Ordering::SeqCst);
         *self.badge_mode.lock().unwrap() = "hours".to_string();
@@ -987,19 +1004,14 @@ impl FarmSession {
         self.app_presence.set_state(PresenceState::FarmingHours {
             game_name: name.clone(),
             target_hours,
-            is_infinite,
+            is_infinite: effective_infinite,
             start_ts: now_hours,
         });
 
-        // Spawn game stub
-        {
-            let mut faker = self.badge_faker_mgr.lock().unwrap();
-            let run_dur = if is_infinite { 86400 * 30 } else { target_secs + 60 };
-            let _ = faker.launch_stub(&exe, &name, run_dur, steam_id)?;
-        }
-
         let is_active_flag = self.badge_is_active.clone();
         let elapsed_atom = self.badge_elapsed.clone();
+        let faker_mgr_arc = self.badge_faker_mgr.clone();
+        let presence_hours = self.app_presence.clone();
         let game_title_clone = name.clone();
         let cb = event_callback.clone();
 
@@ -1008,7 +1020,7 @@ impl FarmSession {
                 "log",
                 serde_json::json!({
                     "level": "success",
-                    "message": format!("⚡ Started Playtime Hours farm for '{}' (Target: {} hours, AFK Mode: {})...", game_title_clone, target_hours, is_infinite)
+                    "message": format!("⚡ Started Playtime Hours farm for '{}' (Target: {} hours, AFK Mode: {})...", game_title_clone, target_hours, effective_infinite)
                 }),
             );
 
@@ -1033,12 +1045,17 @@ impl FarmSession {
                         "elapsed_seconds": cur_el,
                         "target_seconds": if target_secs == u64::MAX { 0 } else { target_secs },
                         "progress_percent": (pct * 10.0).round() / 10.0,
-                        "is_infinite": is_infinite
+                        "is_infinite": effective_infinite
                     }),
                 );
 
-                if !is_infinite && cur_el >= target_secs {
+                if !effective_infinite && cur_el >= target_secs {
                     is_active_flag.store(false, Ordering::SeqCst);
+                    {
+                        let mut faker = faker_mgr_arc.lock().unwrap();
+                        faker.stop_all();
+                    }
+                    presence_hours.set_state(PresenceState::Idle);
                     cb(
                         "badge_completed",
                         serde_json::json!({

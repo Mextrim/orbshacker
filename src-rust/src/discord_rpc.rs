@@ -736,7 +736,7 @@ fn rpc_worker_loop(application_id: &str, game_title: &str, stop: Arc<AtomicBool>
         };
 
         // 1. Handshake (opcode 0)
-        let handshake_payload = format!(r#"{{"v":1,"client_id":"{}"}}"#, application_id);
+        let handshake_payload = serde_json::json!({ "v": 1, "client_id": application_id }).to_string();
         if stream.write_packet(0, &handshake_payload).is_err() {
             thread::sleep(Duration::from_secs(1));
             continue;
@@ -1008,7 +1008,7 @@ fn custom_rpc_worker_loop(
         };
 
         // Handshake
-        let handshake_payload = format!(r#"{{"v":1,"client_id":"{}"}}"#, initial_app_id);
+        let handshake_payload = serde_json::json!({ "v": 1, "client_id": initial_app_id }).to_string();
         if stream.write_packet(0, &handshake_payload).is_err() {
             thread::sleep(Duration::from_secs(1));
             continue;

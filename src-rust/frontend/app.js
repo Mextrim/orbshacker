@@ -1,5 +1,5 @@
 (function () {
-  let currentLang = 'ru';
+  let currentLang = localStorage.getItem('orbshacker_lang') || 'ru';
   let currentTheme = localStorage.getItem('orbshacker_theme') || 'cyber';
   let activeQuests = [];
   let detectableGames = [];
@@ -15,10 +15,19 @@
   let liveProfile = null;
 
   let farmDurationMinutes = 15;
-  let selectedTargetHours = 13;
+  let selectedTargetHours = 1;
   let soundEnabled = true;
   let discordPollInterval = null;
   let rpcBroadcastEnabled = localStorage.getItem('orbshacker_rpc_enabled') !== 'false';
+
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
 
   // Theme metadata
   const THEMES = {
@@ -211,6 +220,12 @@
       }
     }
 
+    // Close helper that syncs both .active on menu and .open on parent .custom-dropdown
+    if (themeDropdownBtn) {
+      const dd = themeDropdownBtn.closest('.custom-dropdown');
+      if (dd) dd.classList.remove('open');
+    }
+
     // Update checkmark in dropdown
     document.querySelectorAll('#themeDropdownMenu .dropdown-item').forEach((item) => {
       const val = item.getAttribute('data-theme-val');
@@ -221,18 +236,31 @@
     });
   }
 
-  themeDropdownBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    langDropdownMenu.classList.remove('active');
-    themeDropdownMenu.classList.toggle('active');
-  });
+  function closeAllDropdowns() {
+    if (themeDropdownMenu) themeDropdownMenu.classList.remove('active');
+    if (langDropdownMenu) langDropdownMenu.classList.remove('active');
+    document.querySelectorAll('.custom-dropdown.open').forEach((el) => el.classList.remove('open'));
+  }
+
+  if (themeDropdownBtn && themeDropdownMenu) {
+    themeDropdownBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = !themeDropdownMenu.classList.contains('active');
+      closeAllDropdowns();
+      if (willOpen) {
+        themeDropdownMenu.classList.add('active');
+        const dd = themeDropdownBtn.closest('.custom-dropdown');
+        if (dd) dd.classList.add('open');
+      }
+    });
+  }
 
   document.querySelectorAll('#themeDropdownMenu .dropdown-item').forEach((item) => {
     item.addEventListener('click', () => {
       const val = item.getAttribute('data-theme-val');
       if (val && THEMES[val]) {
         setTheme(val);
-        themeDropdownMenu.classList.remove('active');
+        closeAllDropdowns();
         addLog(`Theme changed to: ${THEMES[val].name}`, 'info');
       }
     });
@@ -242,8 +270,9 @@
   // 2. LANGUAGE ENGINE (No ugly white select)
   // ==========================================
   function setLanguage(lang) {
-    if (!I18N[lang]) lang = 'en';
+    if (!I18N[lang]) lang = 'ru';
     currentLang = lang;
+    localStorage.setItem('orbshacker_lang', lang);
 
     if (LANGS[lang]) {
       currentLangFlag.textContent = LANGS[lang].flag;
@@ -265,9 +294,9 @@
     }
     document.querySelectorAll('#themeDropdownMenu .dropdown-item').forEach((item) => {
       const val = item.getAttribute('data-theme-val');
-      const textSpan = item.querySelector('span:first-child');
+      const textSpan = item.querySelector('.theme-item-label');
       if (textSpan && dict['theme_' + val]) {
-        textSpan.textContent = dict['theme_' + val];
+        textSpan.textContent = dict['theme_' + val].replace(/^[^\s]+\s*/, '');
       }
     });
     document.querySelectorAll('[data-i18n]').forEach((el) => {
@@ -278,11 +307,13 @@
     });
 
     if (isFarming) {
-      btnFarmAllText.textContent = dict.farming;
-      farmingStatusText.textContent = dict.farming;
+      if (btnFarmAllText) btnFarmAllText.textContent = dict.farming;
+      if (farmingStatusText) farmingStatusText.textContent = dict.farming;
     } else {
-      btnFarmAllText.textContent = dict.farm_all;
-      farmingStatusText.textContent = dict.ready_to_farm;
+      const totalOrbs = activeQuests.reduce((sum, q) => sum + (q.orbs_reward || q.reward_orbs || 0), 0);
+      const baseLabel = (dict.farm_all || '').replace(/\s*\([^)]*\)\s*$/, '');
+      if (btnFarmAllText) btnFarmAllText.textContent = totalOrbs > 0 ? `${baseLabel} (+${totalOrbs.toLocaleString()} Orbs)` : dict.farm_all;
+      if (farmingStatusText) farmingStatusText.textContent = dict.ready_to_farm;
     }
 
     renderQuests();
@@ -290,26 +321,31 @@
     checkDiscordStatus();
   }
 
-  langDropdownBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    themeDropdownMenu.classList.remove('active');
-    langDropdownMenu.classList.toggle('active');
-  });
+  if (langDropdownBtn && langDropdownMenu) {
+    langDropdownBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = !langDropdownMenu.classList.contains('active');
+      closeAllDropdowns();
+      if (willOpen) {
+        langDropdownMenu.classList.add('active');
+        const dd = langDropdownBtn.closest('.custom-dropdown');
+        if (dd) dd.classList.add('open');
+      }
+    });
+  }
 
   document.querySelectorAll('#langDropdownMenu .dropdown-item').forEach((item) => {
     item.addEventListener('click', () => {
       const val = item.getAttribute('data-lang-val');
+      if (!val || !LANGS[val]) return;
       setLanguage(val);
-      langDropdownMenu.classList.remove('active');
+      closeAllDropdowns();
       addLog(`Language changed to: ${LANGS[val].name}`, 'info');
     });
   });
 
   // Close dropdowns on click outside
-  document.addEventListener('click', () => {
-    themeDropdownMenu.classList.remove('active');
-    langDropdownMenu.classList.remove('active');
-  });
+  document.addEventListener('click', closeAllDropdowns);
 
   // ==========================================
   // 3. TAB NAVIGATION (0ms instant mousedown response)
@@ -434,8 +470,9 @@
   }
 
   // Telemetry Logging
-    function addLog(message, level = 'info') {
-    if (telemetryLogs && telemetryLogs.children.length > 120) {
+  function addLog(message, level = 'info') {
+    if (!telemetryLogs) return;
+    if (telemetryLogs.children.length > 120) {
       telemetryLogs.removeChild(telemetryLogs.firstChild);
     }
     const entry = document.createElement('div');
@@ -446,9 +483,11 @@
     telemetryLogs.scrollTop = telemetryLogs.scrollHeight;
   }
 
-  btnClearLogs.addEventListener('click', () => {
-    telemetryLogs.innerHTML = '';
-  });
+  if (btnClearLogs && telemetryLogs) {
+    btnClearLogs.addEventListener('click', () => {
+      telemetryLogs.innerHTML = '';
+    });
+  }
 
   // Discord Status Polling (cached DOM refs + skip redundant DOM writes)
   const discordStatusDotEl = document.querySelector('.status-dot');
@@ -460,6 +499,7 @@
     try {
       const res = await window.orbshacker.call('check_discord_status');
       const isConnected = !!(res && res.connected);
+      liveProfile = { connected: isConnected };
       const stateKey = `${isConnected}|${currentLang}|${rpcBroadcastEnabled}`;
       if (stateKey === lastDiscordUiKey) return;
       lastDiscordUiKey = stateKey;
@@ -621,11 +661,14 @@
         ok = true;
       }
       if (ok) {
-        const orig = btnCopyLogs.textContent;
-        btnCopyLogs.textContent = '✅ Скопировано!';
+        if (!btnCopyLogs.dataset.origHtml) {
+          btnCopyLogs.dataset.origHtml = btnCopyLogs.innerHTML;
+        }
+        clearTimeout(btnCopyLogs._resetTimer);
+        btnCopyLogs.innerHTML = '<i class="fa-solid fa-check"></i> Скопировано!';
         btnCopyLogs.style.color = 'var(--accent-green)';
-        setTimeout(() => {
-          btnCopyLogs.textContent = orig;
+        btnCopyLogs._resetTimer = setTimeout(() => {
+          btnCopyLogs.innerHTML = btnCopyLogs.dataset.origHtml;
           btnCopyLogs.style.color = '';
         }, 1800);
       }
@@ -637,23 +680,28 @@
     btnExportStats.addEventListener('click', async () => {
       const report = {
         app: 'ORBSHACKER',
-        version: 'v3.1.23',
+        version: 'v3.1.24',
         timestamp: new Date().toISOString(),
         active_quests_count: activeQuests.length,
         detectable_games_count: detectableGames.length,
         discord_connected: liveProfile ? liveProfile.connected : false,
         farm_duration_minutes: farmDurationMinutes,
-        logs: Array.from(telemetryLogs.querySelectorAll('.log-entry')).map((e) => e.textContent),
+        logs: telemetryLogs ? Array.from(telemetryLogs.querySelectorAll('.log-entry')).map((e) => e.textContent) : [],
       };
       const json = JSON.stringify(report, null, 2);
       if (window.orbshacker && window.orbshacker.copyToClipboard) {
         await window.orbshacker.copyToClipboard(json);
+      } else if (navigator.clipboard) {
+        await navigator.clipboard.writeText(json);
       }
-      const orig = btnExportStats.textContent;
-      btnExportStats.textContent = '✅ JSON в буфере!';
+      if (!btnExportStats.dataset.origHtml) {
+        btnExportStats.dataset.origHtml = btnExportStats.innerHTML;
+      }
+      clearTimeout(btnExportStats._resetTimer);
+      btnExportStats.innerHTML = '<i class="fa-solid fa-check"></i> JSON в буфере!';
       btnExportStats.style.color = 'var(--accent-primary)';
-      setTimeout(() => {
-        btnExportStats.textContent = orig;
+      btnExportStats._resetTimer = setTimeout(() => {
+        btnExportStats.innerHTML = btnExportStats.dataset.origHtml;
         btnExportStats.style.color = '';
       }, 1800);
       addLog('Отчёт телеметрии экспортирован в буфер обмена (JSON).', 'success');
@@ -697,15 +745,16 @@
       miniProgressFill.style.width = progressFill.style.width || '0%';
     } else if (isBadgeFarming) {
       miniGameLabel.textContent = badgeCountStatusText.textContent || 'Фарм игр';
-      const timerMatch = (badgeCountStatusText.textContent || '').match(/\(([^)]+)\)/);
+      const timerMatch = (badgeCountStatusText.textContent || '').match(/\(([^)]+)\)$/);
       miniTimerDisplay.textContent = timerMatch ? timerMatch[1] : '05:00';
       miniPercentDisplay.textContent = badgeCountPercentText.textContent || '0%';
       miniProgressFill.style.width = badgeCountProgressFill.style.width || '0%';
     } else if (isHoursFarming) {
       miniGameLabel.textContent = hoursStatusText.textContent || 'Фарм часов';
       miniTimerDisplay.textContent = hoursTimerDisplay.textContent || '00:00:00';
-      miniPercentDisplay.textContent = 'AFK ∞';
-      miniProgressFill.style.width = hoursProgressFill.style.width || '100%';
+      const isInf = (hoursStatusText.textContent || '').includes('∞');
+      miniPercentDisplay.textContent = isInf ? 'AFK ∞' : (hoursProgressFill.style.width || '0%');
+      miniProgressFill.style.width = hoursProgressFill.style.width || (isInf ? '100%' : '0%');
     } else if (isCustomFarming) {
       miniGameLabel.textContent = customGameNameInput.value || 'Своя Игра';
       miniTimerDisplay.textContent = 'ONLINE';
@@ -739,7 +788,7 @@
           btnUpdateAvailable.style.display = 'inline-flex';
         }
         if (settingsUpdateStatus) {
-          settingsUpdateStatus.innerHTML = `<span style="color: var(--accent-orange); font-weight: 700;">🔥 Доступна ${info.latestVersion}!</span>`;
+          settingsUpdateStatus.innerHTML = `<span style="color: var(--accent-orange); font-weight: 700;">🔥 Доступна ${escapeHtml(info.latestVersion)}!</span>`;
         }
         addLog(`🔥 Доступна новая версия: ${info.latestVersion}!`, 'warn');
 
@@ -755,10 +804,10 @@
         }
       } else {
         if (settingsUpdateStatus) {
-          settingsUpdateStatus.textContent = `У вас последняя версия (${info.currentVersion || 'v3.1.23'}) ✓`;
+          settingsUpdateStatus.textContent = `У вас последняя версия (${info.currentVersion || 'v3.1.24'}) ✓`;
         }
         if (isManual) {
-          addLog(`У вас установлена последняя актуальная версия (${info.currentVersion || 'v3.1.23'})!`, 'success');
+          addLog(`У вас установлена последняя актуальная версия (${info.currentVersion || 'v3.1.24'})!`, 'success');
         }
       }
     } catch (err) {
@@ -819,7 +868,7 @@
   function showUpdateModal(info) {
     if (!info || !modalUpdate) return;
     if (updateCurrentVer) updateCurrentVer.textContent = info.currentVersion ? `v${info.currentVersion.replace(/^v/, '')}` : 'v3.0.0';
-    if (updateNewVer) updateNewVer.textContent = info.latestVersion || 'v3.1.23';
+    if (updateNewVer) updateNewVer.textContent = info.latestVersion || 'v3.1.24';
     if (updateReleaseNotes) updateReleaseNotes.textContent = formatReleaseNotesRu(info.releaseNotes, info.latestVersion);
     if (updateProgressBox) updateProgressBox.style.display = 'none';
     if (btnStartDownloadUpdate) {
@@ -982,29 +1031,29 @@
       card.innerHTML = `
         <div class="quest-header">
           <div class="quest-header-left">
-            <div class="quest-icon-badge" style="background: ${color}22; border-color: ${color}55; color: ${color}; box-shadow: 0 0 10px ${color}25;">
-              <span>${initial}</span>
+            <div class="quest-icon-badge" style="background: ${escapeHtml(color)}22; border-color: ${escapeHtml(color)}55; color: ${escapeHtml(color)}; box-shadow: 0 0 10px ${escapeHtml(color)}25;">
+              <span>${escapeHtml(initial)}</span>
             </div>
             <div class="quest-title-block">
-              <span class="quest-title">${q.title || q.name}</span>
-              <span class="quest-publisher">${q.publisher || ''}</span>
+              <span class="quest-title">${escapeHtml(q.title || q.name)}</span>
+              <span class="quest-publisher">${escapeHtml(q.publisher || '')}</span>
             </div>
           </div>
-          <span class="${badgeClass}">${badgeIcon}${badgeText}</span>
+          <span class="${badgeClass}">${badgeIcon}${escapeHtml(badgeText)}</span>
         </div>
         <div class="quest-footer">
           <div class="reward-pill">
             ${rewardIcon}
-            <span>${rewardLabel}</span>
+            <span>${escapeHtml(rewardLabel)}</span>
           </div>
-          <button class="btn-card" data-id="${q.id}" ${btnDisabled}>
-            ${btnIcon}${btnText}
+          <button class="btn-card" data-id="${escapeHtml(q.id)}" ${btnDisabled}>
+            ${btnIcon}${escapeHtml(btnText)}
           </button>
         </div>
       `;
 
       const btn = card.querySelector('.btn-card');
-      if (!isFarming) {
+      if (!isFarming && btn) {
         btn.addEventListener('click', () => {
           startFarming([q.id]);
         });
@@ -1016,8 +1065,14 @@
     questsGrid.appendChild(fragment);
 
     if (questsCountBadge) questsCountBadge.textContent = activeQuests.length;
+    const questsTabCountBadge = document.getElementById('questsTabCountBadge');
+    if (questsTabCountBadge) questsTabCountBadge.textContent = activeQuests.length;
     const totalOrbs = activeQuests.reduce((sum, q) => sum + (q.orbs_reward || q.reward_orbs || 0), 0);
-    totalOrbsText.textContent = `+${totalOrbs.toLocaleString()}`;
+    if (totalOrbsText) totalOrbsText.textContent = `+${totalOrbs.toLocaleString()}`;
+    if (!isFarming && btnFarmAllText) {
+      const baseLabel = ((I18N[currentLang] && I18N[currentLang].farm_all) || 'Фармить все').replace(/\s*\([^)]*\)\s*$/, '');
+      btnFarmAllText.textContent = totalOrbs > 0 ? `${baseLabel} (+${totalOrbs.toLocaleString()} Orbs)` : baseLabel;
+    }
   }
 
   // ==========================================
@@ -1472,7 +1527,7 @@
     if (!hoursGameSelect || !detectableGames || !detectableGames.length) return;
     const currentVal = hoursGameSelect.value;
     hoursGameSelect.innerHTML = detectableGames
-      .map((g) => `<option value="${g.id}">${g.name} (${g.exe_name})</option>`)
+      .map((g) => `<option value="${escapeHtml(g.id)}">${escapeHtml(g.name)} (${escapeHtml(g.exe_name)})</option>`)
       .join('');
     if (currentVal && detectableGames.some((g) => g.id === currentVal)) {
       hoursGameSelect.value = currentVal;
@@ -1491,25 +1546,28 @@
 
   async function startHoursFarm(isInfinite = false) {
     const gameId = hoursGameSelect.value || 'cs2';
-    const hours = isInfinite ? 0 : (selectedTargetHours || 13);
+    const effectiveInfinite = isInfinite || selectedTargetHours === 0;
+    const hours = effectiveInfinite ? 0 : selectedTargetHours;
 
     try {
-      addLog(`Starting Playtime Hours booster (Game: ${gameId}, Goal: ${isInfinite ? 'Infinite AFK' : hours + 'h'})...`, 'info');
+      addLog(`Starting Playtime Hours booster (Game: ${gameId}, Goal: ${effectiveInfinite ? 'Infinite AFK' : hours + 'h'})...`, 'info');
       const res = await window.orbshacker.call('start_badge_hours', {
         game_id: gameId,
         hours: hours,
-        is_infinite: isInfinite,
+        is_infinite: effectiveInfinite,
       });
 
       if (res && res.started) {
+        resetBadgeCountState();
+        resetCustomGameState();
         isHoursFarming = true;
         btnStartHoursFarm.disabled = true;
         btnStartAfkFarm.disabled = true;
         btnStopHoursFarm.style.display = 'inline-flex';
         hoursLiveBox.style.display = 'flex';
-        hoursStatusText.textContent = `Фарм часов: ${res.game_name} ${isInfinite ? '(AFK ∞)' : `(Цель: ${hours}ч)`}`;
+        hoursStatusText.textContent = `Фарм часов: ${res.game_name} ${effectiveInfinite ? '(AFK ∞)' : `(Цель: ${hours}ч)`}`;
         hoursTimerDisplay.textContent = '00:00:00';
-        hoursProgressFill.style.width = '0%';
+        hoursProgressFill.style.width = effectiveInfinite ? '100%' : '0%';
         addLog(`Started zero-load background booster for '${res.game_name}'!`, 'success');
       }
     } catch (err) {
@@ -1543,11 +1601,14 @@
       const res = await window.orbshacker.call('start_badge_hours', {
         game_id: exe,
         game_name: name,
+        steam_app_id: appid,
         hours: 0,
         is_infinite: true,
       });
 
       if (res && res.started) {
+        resetBadgeCountState();
+        resetHoursFarmState();
         isCustomFarming = true;
         btnLaunchCustomGame.disabled = true;
         btnStopCustomGame.style.display = 'inline-flex';
@@ -1575,7 +1636,7 @@
     manorlords: { name: 'Manor Lords', exe: 'ManorLords-Win64-Shipping.exe', appid: '1363080' },
   };
 
-  document.querySelectorAll('.preset-pill-btn').forEach((btn) => {
+  document.querySelectorAll('#panelCustom .preset-pill-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       const presetKey = btn.getAttribute('data-preset');
       const p = CUSTOM_PRESETS[presetKey];
@@ -1657,7 +1718,7 @@
         const m = Math.floor((el % 3600) / 60).toString().padStart(2, '0');
         const s = (el % 60).toString().padStart(2, '0');
         hoursTimerDisplay.textContent = `${h}:${m}:${s}`;
-        hoursProgressFill.style.width = `${data.progress_percent || 100}%`;
+        hoursProgressFill.style.width = `${data.is_infinite ? 100 : (data.progress_percent ?? 0)}%`;
       }
       updateMiniWidgetDisplay();
     } else if (event === 'badge_completed') {
