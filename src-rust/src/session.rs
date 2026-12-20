@@ -383,6 +383,11 @@ impl FarmSession {
                 let _ = faker.launch_stub("EscapeTheBackrooms/Binaries/Win64/Backrooms-Win64-Shipping.exe", &quest.game_title, dur_secs, quest.steam_app_id);
                 let _ = faker.launch_stub("Backrooms-Win64-Shipping.exe", &quest.game_title, dur_secs, quest.steam_app_id);
             }
+
+            // For STRANGER THAN HEAVEN Prologue Demo, launch both recognized exe variants
+            if quest.id == "stranger_than_heaven" {
+                let _ = faker.launch_stub("strangerthanheaven.exe", &quest.game_title, dur_secs, quest.steam_app_id);
+            }
         }
 
         *self.active_quests.lock().unwrap() = target_quests.clone();

@@ -490,6 +490,22 @@ pub fn get_active_quests() -> &'static [QuestInfo] {
             reward_label: None,
             requires_real_game: false,
         },
+        QuestInfo {
+            id: "stranger_than_heaven".to_string(),
+            title: "STRANGER THAN HEAVEN Prologue Demo".to_string(),
+            game_title: "Stranger Than Heaven".to_string(),
+            publisher: "SEGA".to_string(),
+            application_id: "1515195453799665706".to_string(),
+            exe_name: "stranger than heaven.exe".to_string(),
+            steam_app_id: Some(4260840),
+            orbs_reward: 700,
+            required_minutes: 15,
+            icon_color: "#fbbf24".to_string(),
+            badge: "Console / Steam & RPC".to_string(),
+            needs_rpc: true,
+            reward_label: None,
+            requires_real_game: false,
+        },
     ]
     })
 }
@@ -586,6 +602,7 @@ mod tests {
             "invokers_titan_legacy",
             "escape_the_backrooms",
             "build_a_bakery",
+            "stranger_than_heaven",
         ] {
             let q = quests.iter().find(|q| q.id == id).unwrap_or_else(|| panic!("missing quest {}", id));
             assert!(!q.requires_real_game);
