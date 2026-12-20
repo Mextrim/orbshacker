@@ -367,6 +367,22 @@ impl FarmSession {
             if quest.id == "exodus_demo" {
                 let _ = faker.launch_stub("exodus.exe", &quest.game_title, dur_secs, quest.steam_app_id);
             }
+
+            // For Arknights: Endfield, launch nested launcher path as well
+            if quest.id == "endfield" {
+                let _ = faker.launch_stub("Arknights Endfield/EndField Game/Endfield.exe", &quest.game_title, dur_secs, quest.steam_app_id);
+            }
+
+            // For Invokers: Titan Legacy, launch launcher subpath variant as well
+            if quest.id == "invokers_titan_legacy" {
+                let _ = faker.launch_stub("InvokersLauncher/Invokers.exe", &quest.game_title, dur_secs, quest.steam_app_id);
+            }
+
+            // For Escape the Backrooms, launch full UE path and direct exe variants as well
+            if quest.id == "escape_the_backrooms" {
+                let _ = faker.launch_stub("EscapeTheBackrooms/Binaries/Win64/Backrooms-Win64-Shipping.exe", &quest.game_title, dur_secs, quest.steam_app_id);
+                let _ = faker.launch_stub("Backrooms-Win64-Shipping.exe", &quest.game_title, dur_secs, quest.steam_app_id);
+            }
         }
 
         *self.active_quests.lock().unwrap() = target_quests.clone();
