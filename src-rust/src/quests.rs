@@ -506,6 +506,38 @@ pub fn get_active_quests() -> &'static [QuestInfo] {
             reward_label: None,
             requires_real_game: false,
         },
+        QuestInfo {
+            id: "yugioh_master_duel".to_string(),
+            title: "Yu-Gi-Oh! Master Duel: Dark Burning Attack".to_string(),
+            game_title: "Yu-Gi-Oh! Master Duel".to_string(),
+            publisher: "Konami Digital Entertainment".to_string(),
+            application_id: "1140238527980916757".to_string(),
+            exe_name: "yu-gi-oh!  master duel/masterduel.exe".to_string(),
+            steam_app_id: Some(1449850),
+            orbs_reward: 0,
+            required_minutes: 15,
+            icon_color: "#a855f7".to_string(),
+            badge: "Steam & Local RPC".to_string(),
+            needs_rpc: true,
+            reward_label: Some("Dark Burning Attack Avatar Decoration".to_string()),
+            requires_real_game: false,
+        },
+        QuestInfo {
+            id: "genshin_impact".to_string(),
+            title: "Genshin Impact 7.2".to_string(),
+            game_title: "Genshin Impact".to_string(),
+            publisher: "HoYoverse".to_string(),
+            application_id: "762434991303950386".to_string(),
+            exe_name: "genshinimpact.exe".to_string(),
+            steam_app_id: None,
+            orbs_reward: 0,
+            required_minutes: 15,
+            icon_color: "#38bdf8".to_string(),
+            badge: "Direct Process & RPC".to_string(),
+            needs_rpc: true,
+            reward_label: Some("In-Game Rewards Bundle".to_string()),
+            requires_real_game: false,
+        },
     ]
     })
 }
@@ -603,6 +635,8 @@ mod tests {
             "escape_the_backrooms",
             "build_a_bakery",
             "stranger_than_heaven",
+            "yugioh_master_duel",
+            "genshin_impact",
         ] {
             let q = quests.iter().find(|q| q.id == id).unwrap_or_else(|| panic!("missing quest {}", id));
             assert!(!q.requires_real_game);

@@ -388,6 +388,17 @@ impl FarmSession {
             if quest.id == "stranger_than_heaven" {
                 let _ = faker.launch_stub("strangerthanheaven.exe", &quest.game_title, dur_secs, quest.steam_app_id);
             }
+
+            // For Yu-Gi-Oh! Master Duel, launch single-space and direct masterduel.exe variants too
+            if quest.id == "yugioh_master_duel" {
+                let _ = faker.launch_stub("yu-gi-oh! master duel/masterduel.exe", &quest.game_title, dur_secs, quest.steam_app_id);
+                let _ = faker.launch_stub("masterduel.exe", &quest.game_title, dur_secs, quest.steam_app_id);
+            }
+
+            // For Genshin Impact, launch nested launcher path as well
+            if quest.id == "genshin_impact" {
+                let _ = faker.launch_stub("Genshin Impact Game/GenshinImpact.exe", &quest.game_title, dur_secs, quest.steam_app_id);
+            }
         }
 
         *self.active_quests.lock().unwrap() = target_quests.clone();
